@@ -12,7 +12,13 @@ allprojects {
             ) {
                 extensions.findByType(com.android.build.gradle.BaseExtension::class.java)?.let {
                         androidExt ->
-                    androidExt.compileSdkVersion = "android-36"
+                    val currentCompileSdk =
+                            extensions
+                                    .findByType(com.android.build.api.dsl.CommonExtension::class.java)
+                                    ?.compileSdk
+                    if (currentCompileSdk == null || currentCompileSdk < 37) {
+                        androidExt.compileSdkVersion = "android-37"
+                    }
                     androidExt.ndkVersion = "28.2.13676358"
 
                     if (androidExt.namespace == null) {

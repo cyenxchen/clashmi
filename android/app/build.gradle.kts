@@ -21,8 +21,8 @@ if (project.hasProperty("dart-defines")) {
 
 android {
     namespace = "com.nebula.clashmi"
-    compileSdkVersion = "android-36"
-    buildToolsVersion = "36.0.0"
+    compileSdkVersion = "android-37"
+    buildToolsVersion = "37.0.0"
     ndkVersion = "28.2.13676358" // flutter.ndkVersion
 
     compileOptions {

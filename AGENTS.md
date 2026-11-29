@@ -17,7 +17,7 @@ Standard Flutter commands:
 - `flutter pub get` — install dependencies
 - `dart run build_runner build` — generate code (json_serializable, slang i18n)
 
-Requires Java 17 for Android builds. Android build pins NDK `28.2.13676358` and `compileSdk/targetSdk = 36` (`android/app/build.gradle.kts`).
+Requires Java 17 for Android builds. Android build pins NDK `28.2.13676358`, `compileSdk = 37`, and `targetSdk = 36` (`android/app/build.gradle.kts`).
 
 ## Architecture
 
