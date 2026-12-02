@@ -209,7 +209,7 @@ abstract final class AutoupdateUtils {
       url = UrlLauncherUtils.reorganizationUrl(url, queryParams) ?? url;
     }
 
-    List<int?> ports = await VPNService.getPortsByPrefer(false);
+    List<int?> ports = await VPNService.getPortsByPrefer(true);
     if (githubReleasesApi) {
       return _getGithubReleaseAutoupdate(url, ports);
     }
