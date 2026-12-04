@@ -232,7 +232,6 @@ class _NetCheckScreenState extends LasyRenderingState<NetCheckScreen> {
   Widget build(BuildContext context) {
     final tcontext = Translations.of(context);
     final mixedPort = VPNService.getMixedPort();
-    Size windowSize = MediaQuery.of(context).size;
     return Scaffold(
       appBar: PreferredSize(preferredSize: Size.zero, child: AppBar()),
 
@@ -253,8 +252,7 @@ class _NetCheckScreenState extends LasyRenderingState<NetCheckScreen> {
                       child: Icon(Icons.arrow_back_ios_outlined, size: 26),
                     ),
                   ),
-                  SizedBox(
-                    width: windowSize.width - 50 * 3,
+                  Flexible(
                     child: Text(
                       tcontext.meta.networkCheck,
                       textAlign: TextAlign.center,

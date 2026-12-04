@@ -54,7 +54,7 @@ class _BackupAndSyncIcloudScreenState
   @override
   Widget build(BuildContext context) {
     final tcontext = Translations.of(context);
-    Size windowSize = MediaQuery.of(context).size;
+
     return Scaffold(
       appBar: PreferredSize(preferredSize: Size.zero, child: AppBar()),
       body: SafeArea(
@@ -75,8 +75,7 @@ class _BackupAndSyncIcloudScreenState
                         child: Icon(Icons.arrow_back_ios_outlined, size: 26),
                       ),
                     ),
-                    SizedBox(
-                      width: windowSize.width - 50 * 2,
+                    Flexible(
                       child: Text(
                         tcontext.meta.iCloud,
                         textAlign: TextAlign.center,
@@ -144,14 +143,14 @@ class _BackupAndSyncIcloudScreenState
         ],
       );
     }
-    Size windowSize = MediaQuery.of(context).size;
+
     return Scrollbar(
       thumbVisibility: true,
       child: ListView.separated(
         itemCount: _fileList.length,
         itemBuilder: (BuildContext context, int index) {
           var current = _fileList[index];
-          return createWidget(current, windowSize);
+          return createWidget(current);
         },
         separatorBuilder: (BuildContext context, int index) {
           return const Divider(height: 1, thickness: 0.3);
@@ -160,7 +159,7 @@ class _BackupAndSyncIcloudScreenState
     );
   }
 
-  Widget createWidget(String current, Size windowSize) {
+  Widget createWidget(String current) {
     return Container(
       margin: const EdgeInsets.only(bottom: 2),
       child: Material(
@@ -169,63 +168,52 @@ class _BackupAndSyncIcloudScreenState
           padding: const EdgeInsets.symmetric(horizontal: 10),
           width: double.infinity,
           height: 66,
-          child: Row(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          SizedBox(
-                            width: windowSize.width - 100,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  current,
-                                  style: TextStyle(
-                                    fontSize: ThemeConfig.kFontSizeGroupItem,
-                                  ),
-                                ),
-                              ],
-                            ),
+                  Flexible(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          current,
+                          style: TextStyle(
+                            fontSize: ThemeConfig.kFontSizeGroupItem,
                           ),
-                          const SizedBox(width: 5),
-                          InkWell(
-                            onTap: () {
-                              onTapDownload(current);
-                            },
-                            child: const SizedBox(
-                              width: 30,
-                              height: ThemeConfig.kListItemHeight2,
-                              child: Icon(
-                                Icons.cloud_download_outlined,
-                                size: 26,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          InkWell(
-                            onTap: () {
-                              onTapDelete(current);
-                            },
-                            child: const SizedBox(
-                              width: 30,
-                              height: ThemeConfig.kListItemHeight2,
-                              child: Icon(
-                                Icons.remove_circle_outlined,
-                                size: 26,
-                                color: Colors.red,
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  InkWell(
+                    onTap: () {
+                      onTapDownload(current);
+                    },
+                    child: const SizedBox(
+                      width: 30,
+                      height: ThemeConfig.kListItemHeight2,
+                      child: Icon(Icons.cloud_download_outlined, size: 26),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  InkWell(
+                    onTap: () {
+                      onTapDelete(current);
+                    },
+                    child: const SizedBox(
+                      width: 30,
+                      height: ThemeConfig.kListItemHeight2,
+                      child: Icon(
+                        Icons.remove_circle_outlined,
+                        size: 26,
+                        color: Colors.red,
                       ),
-                    ],
+                    ),
                   ),
                 ],
               ),
@@ -297,7 +285,7 @@ class _BackupAndSyncIcloudScreenState
         localPath: filePath,
       );
 
-      FileUtils.deletePath(filePath);
+      await FileUtils.deletePath(filePath);
       if (!mounted) {
         return;
       }

@@ -58,7 +58,6 @@ class _ProfilesBoardScreenState extends LasyRenderingState<ProfilesBoardScreen>
   @override
   Widget build(BuildContext context) {
     final tcontext = Translations.of(context);
-    Size windowSize = MediaQuery.of(context).size;
 
     return Scaffold(
       appBar: PreferredSize(preferredSize: Size.zero, child: AppBar()),
@@ -78,8 +77,7 @@ class _ProfilesBoardScreenState extends LasyRenderingState<ProfilesBoardScreen>
                       child: Icon(Icons.arrow_back_ios_outlined, size: 26),
                     ),
                   ),
-                  SizedBox(
-                    width: windowSize.width - 50 * 3,
+                  Flexible(
                     child: Text(
                       tcontext.meta.myProfiles,
                       textAlign: TextAlign.center,
@@ -90,48 +88,52 @@ class _ProfilesBoardScreenState extends LasyRenderingState<ProfilesBoardScreen>
                       ),
                     ),
                   ),
-                  ProfileManager.updating.isNotEmpty
-                      ? const Row(
-                          children: [
-                            SizedBox(width: 12),
-                            SizedBox(
-                              width: 26,
-                              height: 26,
-                              child: RepaintBoundary(
-                                child: CircularProgressIndicator(),
+                  Row(
+                    children: [
+                      ProfileManager.updating.isNotEmpty
+                          ? const Row(
+                              children: [
+                                SizedBox(width: 12),
+                                SizedBox(
+                                  width: 26,
+                                  height: 26,
+                                  child: RepaintBoundary(
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                ),
+                                SizedBox(width: 12),
+                              ],
+                            )
+                          : InkWell(
+                              onTap: () async {
+                                onTapUpdateAll();
+                              },
+                              child: Tooltip(
+                                message: tcontext.meta.update,
+                                child: const SizedBox(
+                                  width: 50,
+                                  height: 30,
+                                  child: Icon(
+                                    Icons.cloud_download_outlined,
+                                    size: 30,
+                                  ),
+                                ),
                               ),
                             ),
-                            SizedBox(width: 12),
-                          ],
-                        )
-                      : InkWell(
-                          onTap: () async {
-                            onTapUpdateAll();
-                          },
-                          child: Tooltip(
-                            message: tcontext.meta.update,
-                            child: const SizedBox(
-                              width: 50,
-                              height: 30,
-                              child: Icon(
-                                Icons.cloud_download_outlined,
-                                size: 30,
-                              ),
-                            ),
+                      InkWell(
+                        onTap: () async {
+                          onTapAdd();
+                        },
+                        child: Tooltip(
+                          message: tcontext.meta.add,
+                          child: const SizedBox(
+                            width: 50,
+                            height: 30,
+                            child: Icon(Icons.add, size: 30),
                           ),
                         ),
-                  InkWell(
-                    onTap: () async {
-                      onTapAdd();
-                    },
-                    child: Tooltip(
-                      message: tcontext.meta.add,
-                      child: const SizedBox(
-                        width: 50,
-                        height: 30,
-                        child: Icon(Icons.add, size: 30),
                       ),
-                    ),
+                    ],
                   ),
                 ],
               ),

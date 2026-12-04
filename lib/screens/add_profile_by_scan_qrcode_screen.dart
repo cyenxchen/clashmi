@@ -66,7 +66,6 @@ class _AddProfileByScanQrcodeScanScreenState
 
   @override
   Widget build(BuildContext context) {
-    //Size windowSize = MediaQuery.of(context).size;
     return PopScope(
       canPop: true,
       onPopInvokedWithResult: (didPop, result) {
@@ -101,7 +100,6 @@ class _AddProfileByScanQrcodeScanScreenState
 
   List<Widget> buildBar(BuildContext context) {
     final tcontext = Translations.of(context);
-    Size windowSize = MediaQuery.of(context).size;
     if (PlatformUtils.isMobile()) {
       return [
         InkWell(
@@ -112,8 +110,7 @@ class _AddProfileByScanQrcodeScanScreenState
             child: Icon(Icons.arrow_back_ios_outlined, size: 26),
           ),
         ),
-        SizedBox(
-          width: windowSize.width - 50 * 2 - (_scanFromFile ? 70 : 100),
+        Flexible(
           child: Text(
             tcontext.meta.qrcodeScan,
             textAlign: TextAlign.center,
@@ -218,8 +215,7 @@ class _AddProfileByScanQrcodeScanScreenState
           child: Icon(Icons.arrow_back_ios_outlined, size: 26),
         ),
       ),
-      SizedBox(
-        width: windowSize.width - 50 * 2,
+      Flexible(
         child: Text(
           tcontext.meta.qrcodeScan,
           textAlign: TextAlign.center,
@@ -275,7 +271,7 @@ class _AddProfileByScanQrcodeScanScreenState
   Widget buildForMobileScanByImport(BuildContext context) {
     final tcontext = Translations.of(context);
     Size windowSize = MediaQuery.of(context).size;
-    double w = windowSize.width < windowSize.height
+    double size = windowSize.width < windowSize.height
         ? windowSize.width
         : windowSize.height;
     return Column(
@@ -295,13 +291,15 @@ class _AddProfileByScanQrcodeScanScreenState
           ],
         ),
         const SizedBox(height: 20),
-        Container(
-          width: w * 0.7,
-          height: w * 0.7,
-          color: Colors.white,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(5, 5, 5, 5),
-            child: _image,
+        Flexible(
+          child: Container(
+            width: size * 0.7,
+            height: size * 0.7,
+            color: Colors.white,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(5, 5, 5, 5),
+              child: _image,
+            ),
           ),
         ),
         const SizedBox(height: 30),
@@ -313,7 +311,7 @@ class _AddProfileByScanQrcodeScanScreenState
   Widget buildForPC(BuildContext context) {
     final tcontext = Translations.of(context);
     Size windowSize = MediaQuery.of(context).size;
-    double w = windowSize.width < windowSize.height
+    double size = windowSize.width < windowSize.height
         ? windowSize.width
         : windowSize.height;
     return Column(
@@ -343,13 +341,15 @@ class _AddProfileByScanQrcodeScanScreenState
           ],
         ),
         const SizedBox(height: 20),
-        Container(
-          width: w * 0.7,
-          height: w * 0.7,
-          color: Colors.white,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(5, 5, 5, 5),
-            child: _image,
+        Flexible(
+          child: Container(
+            width: size * 0.7,
+            height: size * 0.7,
+            color: Colors.white,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(5, 5, 5, 5),
+              child: _image,
+            ),
           ),
         ),
         const SizedBox(height: 20),

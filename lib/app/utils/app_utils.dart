@@ -33,7 +33,7 @@ abstract final class AppUtils {
     if (versionName.isNotEmpty && versionCode.isNotEmpty) {
       return "$versionName.$versionCode";
     }
-    return "1.0.34.2000";
+    return "1.0.34.2002";
   }
 
   static DateTime getBuildinVersionDate() {
