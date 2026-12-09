@@ -30,7 +30,7 @@ import 'package:path_provider/path_provider.dart';
 void main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   await LocaleSettings.useDeviceLocale();
-  await VPNService.initABI();
+  await VPNService.preInit();
   await RemoteConfigManager.init();
   await SettingManager.init();
   Log.setLevel(SettingManager.getConfig().logLevel);
