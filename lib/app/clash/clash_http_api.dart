@@ -643,10 +643,22 @@ class ClashHttpApi {
   }
 
   static Future<ReturnResultError?> setConfigsMode(String mode) async {
+    return await setConfigs({"mode": mode});
+  }
+
+  static Future<ReturnResultError?> setConfigsTunEnable(bool enable) async {
+    return await setConfigs({
+      "tun": {"enable": enable},
+    });
+  }
+
+  static Future<ReturnResultError?> setConfigs(
+    Map<String, dynamic> object,
+  ) async {
     String secret = getSecret?.call() ?? "";
     Map<String, String> headers = getHeaders(secret);
 
-    var body = JsonEncoder().convert({"mode": mode});
+    var body = JsonEncoder().convert(object);
     var result = await HttpUtils.httpPatchRequest(
       "$host:${getControlPort?.call()}/configs",
       null,
