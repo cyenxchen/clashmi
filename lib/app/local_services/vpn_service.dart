@@ -18,6 +18,7 @@ import 'package:clashmi/app/utils/log.dart';
 import 'package:clashmi/app/utils/network_utils.dart';
 import 'package:clashmi/app/utils/path_utils.dart';
 import 'package:clashmi/app/utils/platform_utils.dart';
+import 'package:clashmi/i18n/strings.g.dart';
 import 'package:launch_at_startup/launch_at_startup.dart';
 import 'package:clashmi_vpn_service/proxy_manager.dart';
 import 'package:clashmi_vpn_service/state.dart';
@@ -489,7 +490,7 @@ class VPNService {
   static Future<ReturnResultError?> restart(Duration timeout) async {
     final profile = ProfileManager.getCurrent();
     if (profile == null) {
-      return ReturnResultError("current profile is empty");
+      return ReturnResultError(t.meta.currentProfileEmpty);
     }
     final prepareResult = await ProfileManager.prepare(profile);
     if (prepareResult != null) {
@@ -522,7 +523,7 @@ class VPNService {
     VpnServiceWaitResult result = await FlutterVpnService.restart(timeout);
     if (result.type == VpnServiceWaitType.timeout) {
       await stop();
-      return ReturnResultError("service restart timeout");
+      return ReturnResultError(t.meta.serviceRestartTimeout);
     }
     if (result.type != VpnServiceWaitType.done) {
       Log.w(
@@ -557,7 +558,7 @@ class VPNService {
   static Future<ReturnResultError?> start(Duration timeout) async {
     final profile = ProfileManager.getCurrent();
     if (profile == null) {
-      return ReturnResultError("current profile is empty");
+      return ReturnResultError(t.meta.currentProfileEmpty);
     }
     final prepareResult = await ProfileManager.prepare(profile);
     if (prepareResult != null) {
@@ -582,7 +583,7 @@ class VPNService {
     VpnServiceWaitResult result = await FlutterVpnService.start(timeout);
     if (result.type == VpnServiceWaitType.timeout) {
       await stop();
-      return ReturnResultError("service start timeout");
+      return ReturnResultError(t.meta.serviceStartTimeout);
     }
 
     if (result.err != null) {

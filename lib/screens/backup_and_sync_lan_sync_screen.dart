@@ -98,9 +98,10 @@ class _BackupAndSyncLanSyncScreenState
         if (!mounted) {
           return;
         }
+        final tcontext = Translations.of(context);
         DialogUtils.showAlertDialog(
           context,
-          "BackupAndSyncLanSyncScreen.getAvaliablePort failed",
+          tcontext.meta.lanSyncPortFailed,
           showCopy: true,
           showFAQ: true,
           withVersion: true,
@@ -209,7 +210,7 @@ class _BackupAndSyncLanSyncScreenState
               err = "filename is empty";
             }
           } else {
-            err = "too much files";
+            err = "too many files";
           }
           httpRequest.response.statusCode = HttpStatus.ok;
           httpRequest.response.write('{"error":"$err"}');
@@ -250,9 +251,9 @@ class _BackupAndSyncLanSyncScreenState
   }
 
   String? _extractFilename(String contentDisposition) {
-    return RegExp(
-      'filename="([^"]*)"',
-    ).firstMatch(contentDisposition)?.group(1);
+    return RegExp('filename="([^"]*)"')
+        .firstMatch(contentDisposition)
+        ?.group(1);
   }
 
   void _sendNotFound(HttpResponse response) {
