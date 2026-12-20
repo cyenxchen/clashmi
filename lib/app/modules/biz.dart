@@ -3,11 +3,9 @@
 import 'package:clashmi/app/local_services/vpn_service.dart';
 import 'package:clashmi/app/modules/auto_update_manager.dart';
 import 'package:clashmi/app/modules/clash_setting_manager.dart';
+import 'package:clashmi/app/modules/diversion_template_manager.dart';
 import 'package:clashmi/app/modules/profile_manager.dart';
 import 'package:clashmi/app/modules/profile_patch_manager.dart';
-import 'package:clashmi/app/modules/diversion_template_manager.dart';
-
-import 'package:clashmi/app/utils/app_lifecycle_state_notify.dart';
 import 'package:clashmi/app/utils/log.dart';
 
 class Biz {
@@ -37,13 +35,10 @@ class Biz {
     _initFinish = true;
     Log.d("initFinish");
     initAllFinish();
-
-    AppLifecycleStateNofity.init();
   }
 
   static Future<void> uninit() async {
     await AutoUpdateManager.uninit();
-    AppLifecycleStateNofity.uninit();
 
     await VPNService.uninit();
     await ProfilePatchManager.uninit();

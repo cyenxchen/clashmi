@@ -11,7 +11,7 @@ import 'package:clashmi/app/utils/url_launcher_utils.dart';
 import 'package:clashmi/i18n/strings.g.dart';
 import 'package:clashmi/screens/theme_config.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:tuple/tuple.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -77,13 +77,10 @@ class InAppWebViewScreen extends StatefulWidget {
       String version = await FlutterVpnService.getSystemVersion();
       int? v = int.tryParse(version);
       if (v != null && v < 26) {
-        return Tuple2(
-          false,
-          "Android version too Low, Minimum required: >= 8.0",
-        );
+        return Tuple2(false, t.InAppWebViewScreen.androidVersionTooLow);
       }
     } else if (Platform.isLinux) {
-      return Tuple2(false, "Linux is not supported");
+      return Tuple2(false, t.InAppWebViewScreen.linuxNotSupported);
     }
     return Tuple2(true, "");
   }
@@ -94,7 +91,7 @@ class InAppWebViewScreen extends StatefulWidget {
       return supported.item2;
     }
 
-    return "inappwebview is not initialized!";
+    return t.InAppWebViewScreen.notInitialized;
   }
 
   static Future<void> setProxy(String ip, int port) async {
@@ -519,9 +516,11 @@ class _InAppWebViewScreenState extends State<InAppWebViewScreen> {
                                                 webViewEnvironment:
                                                     InAppWebViewScreen
                                                         ._webViewEnvironment,
-                                                initialUrlRequest:
-                                                    initialUrlRequest,
-
+                                                initialUrlRequest: URLRequest(
+                                                  url: WebUri(widget.url),
+                                                  headers: widget.headers,
+                                                ),
+                                                // initialUrlRequest:
                                                 // URLRequest(url: WebUri(Uri.base.toString().replaceFirst("/#/", "/") + 'page.html')),
                                                 // initialFile: "assets/index.html",
                                                 initialUserScripts:

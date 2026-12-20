@@ -7,7 +7,7 @@ import 'package:clashmi/app/utils/log.dart';
 import 'package:clashmi/i18n/strings.g.dart';
 import 'package:clashmi/screens/theme_config.dart';
 import 'package:clashmi/screens/widgets/dropdown.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:clashmi_vpn_service/vpn_service.dart';
 import 'package:tuple/tuple.dart';
@@ -48,6 +48,10 @@ class DialogUtils {
   }) async {
     if (!context.mounted) {
       return;
+    }
+    if (text.contains("Null check operator")) {
+      StackTrace currentStack = StackTrace.current;
+      text = "$text\n\n$currentStack";
     }
     double width = 60;
     if (showCopy) {

@@ -8,7 +8,7 @@ import 'package:clashmi/screens/file_view_screen.dart';
 import 'package:clashmi/screens/profile_patch_settings_edit_screen.dart';
 import 'package:clashmi/screens/theme_define.dart';
 import 'package:clashmi/screens/widgets/sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 class ProfilesPatchBoardItem extends StatelessWidget {
@@ -241,9 +241,15 @@ class _ProfilesPatchBoardScreenWidget
     );
   }
 
-  void showMore(ProfilePatchSetting setting) {
+  void showMore(ProfilePatchSetting setting) async {
     final tcontext = Translations.of(context);
-
+    bool localExist = false;
+    if (setting.isLocal()) {
+      final file = File(setting.path);
+      if (await file.exists()) {
+        localExist = true;
+      }
+    }
     var widgets = [
       ListTile(
         title: Text(
@@ -309,6 +315,34 @@ class _ProfilesPatchBoardScreenWidget
           },
         ),
       ],
+      if (localExist) ...[
+        ListTile(
+          title: Text(tcontext.meta.import),
+          onTap: () async {
+            Navigator.of(context).pop();
+            final error = await ProfilePatchManager.addLocal(
+              setting.path,
+              remark: setting.remark,
+              type: setting.type,
+            );
+            if (!mounted) {
+              return;
+            }
+
+            if (error != null) {
+              DialogUtils.showAlertDialog(
+                context,
+                error.message,
+                showCopy: true,
+                showFAQ: true,
+                withVersion: true,
+              );
+              return;
+            }
+            DialogUtils.showAlertDialog(context, tcontext.meta.done);
+          },
+        ),
+      ],
       ListTile(
         title: Text(tcontext.meta.profileEdit),
         onTap: () async {
@@ -332,7 +366,9 @@ class _ProfilesPatchBoardScreenWidget
         },
       ),
     ];
-
+    if (!mounted) {
+      return;
+    }
     showSheet(
       context: context,
       body: SizedBox(

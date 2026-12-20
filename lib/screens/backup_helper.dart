@@ -16,7 +16,7 @@ import 'package:clashmi/app/utils/path_utils.dart';
 import 'package:clashmi/app/utils/zip_utils.dart';
 import 'package:clashmi/i18n/strings.g.dart';
 import 'package:clashmi/screens/dialog_utils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as path;
 
@@ -38,7 +38,7 @@ class BackupHelper {
           bool dexist = await d.exists() && (await d.list().length > 0);
           if (!fexist && !dexist) {
             if (!context.mounted) {
-              return ReturnResultError("$filePath not exist");
+              return ReturnResultError(t.meta.fileNotExist(p: filePath));
             }
             final tcontext = Translations.of(context);
             return ReturnResultError(tcontext.meta.fileNotExist(p: filePath));
@@ -81,7 +81,7 @@ class BackupHelper {
   ) async {
     Uri? downloadUri = Uri.tryParse(url);
     if (downloadUri == null) {
-      return ReturnResultError("invalid URL: $url");
+      return ReturnResultError("${t.meta.urlInvalid}: $url");
     }
     if (!context.mounted) {
       return null;

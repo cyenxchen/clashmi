@@ -17,9 +17,15 @@ allprojects {
                                     .findByType(com.android.build.api.dsl.CommonExtension::class.java)
                                     ?.compileSdk
                     if (currentCompileSdk == null || currentCompileSdk < 37) {
-                        androidExt.compileSdkVersion = "android-37"
+                        androidExt.compileSdkVersion = "android-37.0"
                     }
                     androidExt.ndkVersion = "28.2.13676358"
+
+                    // flutter_js inherits Kotlin JVM 17 but defaults Java to 11.
+                    if (project.name == "flutter_js") {
+                        androidExt.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
+                        androidExt.compileOptions.targetCompatibility = JavaVersion.VERSION_17
+                    }
 
                     if (androidExt.namespace == null) {
                         androidExt.namespace = project.group.toString()
@@ -52,10 +58,8 @@ allprojects {
         options.compilerArgs.plusAssign("-Xlint:deprecation")
     }
 }
-val newBuildDir: Directory =
-    rootProject.layout.buildDirectory
-        .dir("../../build")
-        .get()
+
+val newBuildDir: Directory = rootProject.layout.buildDirectory.dir("../../build").get()
 
 rootProject.layout.buildDirectory.value(newBuildDir)
 
@@ -63,10 +67,7 @@ subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
-subprojects {
-    project.evaluationDependsOn(":app")
-}
 
-tasks.register<Delete>("clean") {
-    delete(rootProject.layout.buildDirectory)
-}
+subprojects { project.evaluationDependsOn(":app") }
+
+tasks.register<Delete>("clean") { delete(rootProject.layout.buildDirectory) }

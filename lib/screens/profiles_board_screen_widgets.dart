@@ -12,7 +12,7 @@ import 'package:clashmi/screens/profile_settings_edit_screen.dart';
 import 'package:clashmi/screens/qrcode_screen.dart';
 import 'package:clashmi/screens/theme_define.dart';
 import 'package:clashmi/screens/widgets/sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:tuple/tuple.dart';
 
@@ -263,9 +263,15 @@ class _ProfilesBoardScreenWidget extends State<ProfilesBoardScreenWidget> {
     );
   }
 
-  void showMore(ProfileSetting setting) {
+  void showMore(ProfileSetting setting) async {
     final tcontext = Translations.of(context);
-
+    bool localExist = false;
+    if (setting.isLocal()) {
+      final file = File(setting.path);
+      if (await file.exists()) {
+        localExist = true;
+      }
+    }
     var widgets = [
       ListTile(
         title: Text(
@@ -338,7 +344,33 @@ class _ProfilesBoardScreenWidget extends State<ProfilesBoardScreenWidget> {
           },
         ),
       ],
+      if (localExist) ...[
+        ListTile(
+          title: Text(tcontext.meta.import),
+          onTap: () async {
+            Navigator.of(context).pop();
+            final error = await ProfileManager.addLocal(
+              setting.path,
+              remark: setting.remark,
+            );
+            if (!mounted) {
+              return;
+            }
 
+            if (error != null) {
+              DialogUtils.showAlertDialog(
+                context,
+                error.message,
+                showCopy: true,
+                showFAQ: true,
+                withVersion: true,
+              );
+              return;
+            }
+            DialogUtils.showAlertDialog(context, tcontext.meta.done);
+          },
+        ),
+      ],
       ListTile(
         title: Text(tcontext.meta.profileEdit),
         onTap: () async {
@@ -368,7 +400,9 @@ class _ProfilesBoardScreenWidget extends State<ProfilesBoardScreenWidget> {
         },
       ),
     ];
-
+    if (!mounted) {
+      return;
+    }
     showSheet(
       context: context,
       body: SizedBox(

@@ -1,5 +1,6 @@
 import java.util.Base64
 import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
@@ -21,17 +22,21 @@ if (project.hasProperty("dart-defines")) {
 
 android {
     namespace = "com.nebula.clashmi"
-    compileSdkVersion = "android-37"
+    compileSdkVersion = "android-37.0"
     buildToolsVersion = "37.0.0"
     ndkVersion = "28.2.13676358" // flutter.ndkVersion
+
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
     }
-
-    kotlinOptions { jvmTarget = JavaVersion.VERSION_17.toString() }
 
     defaultConfig {
         applicationId = "com.nebula.clashmi"
@@ -82,6 +87,8 @@ android {
         }
     }
 }
+
+kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 
 flutter { source = "../.." }
 

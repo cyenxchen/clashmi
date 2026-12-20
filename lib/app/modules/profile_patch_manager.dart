@@ -49,6 +49,7 @@ class ProfilePatchSetting {
     this.update,
     this.updateFailed,
     this.url = "",
+    this.path = "",
     this.type = ProfilePatchFileType.yaml,
     this.appendPatchBuildin = "",
   });
@@ -57,7 +58,8 @@ class ProfilePatchSetting {
   Duration? updateInterval;
   DateTime? update;
   DateTime? updateFailed;
-  String url;
+  String url = "";
+  String path = "";
   ProfilePatchFileType type = ProfilePatchFileType.yaml;
   String appendPatchBuildin = "";
 
@@ -72,6 +74,7 @@ class ProfilePatchSetting {
     'update_interval': updateInterval?.inSeconds,
     'update': update.toString(),
     'url': url,
+    'path': path,
     'type': type.name,
     'append_patch_buildin': appendPatchBuildin,
   };
@@ -122,6 +125,10 @@ class ProfilePatchSetting {
     return url.isNotEmpty;
   }
 
+  bool isLocal() {
+    return path.isNotEmpty;
+  }
+
   bool isBuildIn() {
     return id.isEmpty ||
         id == kProfilePatchBuildinOverwrite ||
@@ -147,6 +154,7 @@ class ProfilePatchSetting {
       update: update,
       updateFailed: updateFailed,
       url: url,
+      path: path,
       type: type,
       appendPatchBuildin: appendPatchBuildin,
     );
@@ -396,7 +404,7 @@ class ProfilePatchManager {
         if (profile.isRemote()) {
           return await update(profile.id);
         }
-        return ReturnResultError("file not exist: $filePath");
+        return ReturnResultError(t.meta.fileNotExist(p: filePath));
       }
       return await validFileContentFormat(filePath);
     } catch (err) {
@@ -486,7 +494,7 @@ class ProfilePatchManager {
     final savePath = path.join(await PathUtils.profilePatchsDir(), id);
     final file = File(filePath);
     if (!await file.exists()) {
-      return ReturnResultError("file not exist: $filePath");
+      return ReturnResultError(t.meta.fileNotExist(p: filePath));
     }
     try {
       await file.copy(savePath);
@@ -495,13 +503,19 @@ class ProfilePatchManager {
       });
       if (index < 0) {
         _config.profiles.add(
-          ProfilePatchSetting(id: id, remark: remark, type: type),
+          ProfilePatchSetting(
+            id: id,
+            remark: remark,
+            type: type,
+            path: filePath,
+          ),
         );
       } else {
         _config.profiles[index] = ProfilePatchSetting(
           id: id,
           remark: remark,
           type: type,
+          path: filePath,
         );
       }
 
@@ -526,7 +540,7 @@ class ProfilePatchManager {
       if (content.startsWith("<!DOCTYPE html>") ||
           content.startsWith("<html")) {
         return ReturnResultError(
-          "$filename:invalid content format:\n\n$content",
+          "$filename: ${t.meta.invalidFormatHtml}\n\n$content",
         );
       }
     }
@@ -540,7 +554,7 @@ class ProfilePatchManager {
   }) async {
     final uri = Uri.tryParse(url);
     if (uri == null) {
-      return ReturnResult(error: ReturnResultError("invalid url"));
+      return ReturnResult(error: ReturnResultError(t.meta.urlInvalid));
     }
     final id = type == ProfilePatchFileType.yaml
         ? "${url.hashCode}.yaml"

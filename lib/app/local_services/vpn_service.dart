@@ -17,8 +17,9 @@ import 'package:clashmi/app/utils/install_referrer_utils.dart';
 import 'package:clashmi/app/utils/log.dart';
 import 'package:clashmi/app/utils/network_utils.dart';
 import 'package:clashmi/app/utils/path_utils.dart';
+import 'package:nativeapi/nativeapi.dart';
 import 'package:clashmi/app/utils/platform_utils.dart';
-import 'package:launch_at_startup/launch_at_startup.dart';
+import 'package:clashmi/i18n/strings.g.dart';
 import 'package:clashmi_vpn_service/proxy_manager.dart';
 import 'package:clashmi_vpn_service/state.dart';
 import 'package:clashmi_vpn_service/vpn_service.dart';
@@ -39,6 +40,7 @@ class VPNService {
   static final bool _systemExtension = true;
   static int? _profileMixedPort;
   static List<String> _abis = [];
+  static LaunchAtLogin? _launchAtLogin;
   static final List<
     void Function(FlutterVpnServiceState state, Map<String, String> params)
   >
@@ -59,6 +61,18 @@ class VPNService {
 
   static Future<void> init() async {
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
+    if (PlatformUtils.isPC()) {
+      _launchAtLogin?.dispose();
+      _launchAtLogin = LaunchAtLogin.createWithIdAndDisplayName(
+        packageInfo.appName,
+        packageInfo.appName,
+      );
+      _launchAtLogin?.setProgram(
+        Platform
+            .resolvedExecutable, //if file path contains '/', it will not start correctly on Windows at startup
+        [AppArgs.launchStartup],
+      );
+    }
     if (Platform.isWindows) {
       if (_runAsAdmin) {
         FlutterVpnService.firewallAddApp(
@@ -71,12 +85,6 @@ class VPNService {
         );
       }
     }
-
-    launchAtStartup.setup(
-      appName: packageInfo.appName,
-      appPath: Platform.resolvedExecutable,
-      args: [AppArgs.launchStartup],
-    );
 
     FlutterVpnService.onStateChanged((
       FlutterVpnServiceState state,
@@ -489,7 +497,7 @@ class VPNService {
   static Future<ReturnResultError?> restart(Duration timeout) async {
     final profile = ProfileManager.getCurrent();
     if (profile == null) {
-      return ReturnResultError("current profile is empty");
+      return ReturnResultError(t.meta.currentProfileEmpty);
     }
     final prepareResult = await ProfileManager.prepare(profile);
     if (prepareResult != null) {
@@ -522,7 +530,7 @@ class VPNService {
     VpnServiceWaitResult result = await FlutterVpnService.restart(timeout);
     if (result.type == VpnServiceWaitType.timeout) {
       await stop();
-      return ReturnResultError("service restart timeout");
+      return ReturnResultError(t.meta.serviceRestartTimeout);
     }
     if (result.type != VpnServiceWaitType.done) {
       Log.w(
@@ -557,7 +565,7 @@ class VPNService {
   static Future<ReturnResultError?> start(Duration timeout) async {
     final profile = ProfileManager.getCurrent();
     if (profile == null) {
-      return ReturnResultError("current profile is empty");
+      return ReturnResultError(t.meta.currentProfileEmpty);
     }
     final prepareResult = await ProfileManager.prepare(profile);
     if (prepareResult != null) {
@@ -582,7 +590,7 @@ class VPNService {
     VpnServiceWaitResult result = await FlutterVpnService.start(timeout);
     if (result.type == VpnServiceWaitType.timeout) {
       await stop();
-      return ReturnResultError("service start timeout");
+      return ReturnResultError(t.meta.serviceStartTimeout);
     }
 
     if (result.err != null) {
@@ -725,11 +733,16 @@ class VPNService {
               processArgs: AppArgs.launchStartup,
               runElevated: admin,
             );
-            return null;
+          } else {
+            _launchAtLogin?.enable();
           }
         } else {
-          await FlutterVpnService.autoStartDelete(getLaunchAtStartupTaskName());
-          await launchAtStartup.disable();
+          if (Platform.isWindows) {
+            await FlutterVpnService.autoStartDelete(
+              getLaunchAtStartupTaskName(),
+            );
+          }
+          _launchAtLogin?.disable();
         }
       } catch (err, stacktrace) {
         return ReturnResultError(err.toString());
@@ -748,7 +761,7 @@ class VPNService {
             return true;
           }
         }
-        return await launchAtStartup.isEnabled();
+        return _launchAtLogin?.isEnabled == true;
       } catch (err, stacktrace) {
         return false;
       }

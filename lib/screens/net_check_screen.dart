@@ -8,7 +8,7 @@ import 'package:clashmi/app/utils/system_utils.dart';
 import 'package:clashmi/i18n/strings.g.dart';
 import 'package:clashmi/screens/theme_config.dart';
 import 'package:clashmi/screens/widgets/framework.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 class NetCheckScreen extends LasyRenderingStatefulWidget {
@@ -131,7 +131,7 @@ class _NetCheckScreenState extends LasyRenderingState<NetCheckScreen> {
     if (aResult.error == null) {
       final aList = aResult.data ?? [];
       if (aList.isEmpty) {
-        lines.add('A: <empty>');
+        lines.add('A: ${tcontext.NetCheckScreen.empty}');
       } else {
         for (var i in aList) {
           if (!NetworkUtils.isIpv4(i) && !NetworkUtils.isIpv6(i)) {
@@ -154,7 +154,7 @@ class _NetCheckScreenState extends LasyRenderingState<NetCheckScreen> {
     if (aaaaResult.error == null) {
       final aaaaList = aaaaResult.data ?? [];
       if (aaaaList.isEmpty) {
-        lines.add('AAAA: <empty>');
+        lines.add('AAAA: ${tcontext.NetCheckScreen.empty}');
       } else {
         for (var i in aaaaList) {
           if (!NetworkUtils.isIpv4(i) && !NetworkUtils.isIpv6(i)) {
@@ -211,11 +211,15 @@ class _NetCheckScreenState extends LasyRenderingState<NetCheckScreen> {
       step = "close";
       final response = await request.close().timeout(timeout);
 
-      final statusLine =
-          'HTTP Status:${response.statusCode} ${response.reasonPhrase}'.trim();
+      final statusLine = tcontext.NetCheckScreen.httpStatus(
+        p: '${response.statusCode} ${response.reasonPhrase}'.trim(),
+      );
 
       if (response.statusCode == 200) {
-        final lines = [tcontext.NetCheckScreen.success, 'HTTP Status: 200'];
+        final lines = [
+          tcontext.NetCheckScreen.success,
+          tcontext.NetCheckScreen.httpStatus(p: '200'),
+        ];
         return lines.join('\n');
       }
 
@@ -271,18 +275,20 @@ class _NetCheckScreenState extends LasyRenderingState<NetCheckScreen> {
                               await Clipboard.setData(
                                 ClipboardData(
                                   text: [
-                                    "Domain: ${_domainController.text.trim()}",
-                                    "OS: ${Platform.operatingSystem}",
-                                    '1. DNS:',
+                                    "${tcontext.NetCheckScreen.domainLabel}: ${_domainController.text.trim()}",
+                                    tcontext.NetCheckScreen.os(
+                                      p: Platform.operatingSystem,
+                                    ),
+                                    '${tcontext.NetCheckScreen.dnsSection}:',
                                     _dnsResult,
-                                    '2. HTTP Via TUN:',
+                                    '${tcontext.NetCheckScreen.directHttpSection}:',
                                     _directHttpResult,
                                     if (mixedPort > 0) ...[
-                                      '3. HTTP Via Proxy:',
+                                      '${tcontext.NetCheckScreen.proxyHttpSection(p: mixedPort)}:',
                                       _proxyHttpResult,
                                     ],
                                     if (!Platform.isIOS) ...[
-                                      '4. Route Table:',
+                                      '${tcontext.NetCheckScreen.routeTableSection}:',
                                       _routeTableResult,
                                     ],
                                   ].join('\n\n'),
@@ -332,7 +338,9 @@ class _NetCheckScreenState extends LasyRenderingState<NetCheckScreen> {
                       Expanded(
                         child: ListView(
                           children: [
-                            Text(" OS: ${Platform.operatingSystem}"),
+                            Text(
+                              " ${tcontext.NetCheckScreen.os(p: Platform.operatingSystem)}",
+                            ),
                             const SizedBox(height: 12),
                             _buildSection(
                               tcontext.NetCheckScreen.dnsSection,

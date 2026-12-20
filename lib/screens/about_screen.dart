@@ -11,7 +11,7 @@ import 'package:clashmi/screens/group_item_options.dart';
 import 'package:clashmi/screens/group_screen.dart';
 import 'package:clashmi/screens/theme_config.dart';
 import 'package:clashmi/screens/widgets/framework.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AboutScreen extends LasyRenderingStatefulWidget {
   static RouteSettings routeSettings() {
@@ -137,7 +137,7 @@ class AboutScreenState extends LasyRenderingState<AboutScreen> {
         GroupItemOptions(
           pushOptions: GroupItemPushOptions(
             name: SettingManager.getConfig().devMode
-                ? "${tcontext.meta.devOptions} (Dev Mode)"
+                ? "${tcontext.meta.devOptions} (${tcontext.meta.devMode})"
                 : tcontext.meta.devOptions,
             onPush: () async {
               onTapDevOptions();

@@ -16,7 +16,7 @@ import 'package:clashmi/screens/backup_helper.dart';
 import 'package:clashmi/screens/dialog_utils.dart';
 import 'package:clashmi/screens/theme_config.dart';
 import 'package:clashmi/screens/widgets/framework.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http_parser/http_parser.dart';
 import 'package:mime/mime.dart';
 import 'package:path/path.dart' as path;
@@ -98,9 +98,10 @@ class _BackupAndSyncLanSyncScreenState
         if (!mounted) {
           return;
         }
+        final tcontext = Translations.of(context);
         DialogUtils.showAlertDialog(
           context,
-          "BackupAndSyncLanSyncScreen.getAvaliablePort failed",
+          tcontext.meta.lanSyncPortFailed,
           showCopy: true,
           showFAQ: true,
           withVersion: true,
@@ -209,7 +210,7 @@ class _BackupAndSyncLanSyncScreenState
               err = "filename is empty";
             }
           } else {
-            err = "too much files";
+            err = "too many files";
           }
           httpRequest.response.statusCode = HttpStatus.ok;
           httpRequest.response.write('{"error":"$err"}');

@@ -1,7 +1,7 @@
 import 'package:clashmi/app/clash/clash_http_api.dart';
 import 'package:clashmi/i18n/strings.g.dart';
 import 'package:clashmi/screens/proxy_board_screen_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 ClashProxiesNode group(String name, {List<String> all = const []}) =>

@@ -7,7 +7,7 @@ import 'package:clashmi/screens/rule_templates_rule_add_or_edit_screen.dart';
 import 'package:clashmi/screens/theme_config.dart';
 import 'package:clashmi/screens/theme_define.dart';
 import 'package:clashmi/screens/widgets/framework.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class RuleTemplatesAddOrEditScreen extends LasyRenderingStatefulWidget {
   static RouteSettings routeSettings() {
@@ -161,7 +161,7 @@ class _RuleTemplatesAddOrEditScreenState
     if (_data.name.isEmpty) {
       DialogUtils.showAlertDialog(
         context,
-        "${tcontext.meta.name} can not be empty",
+        tcontext.meta.cannotBeEmpty(p: tcontext.meta.name),
       );
       return;
     }
@@ -171,7 +171,9 @@ class _RuleTemplatesAddOrEditScreenState
       if (names.contains(_data.name)) {
         DialogUtils.showAlertDialog(
           context,
-          "${tcontext.meta.name}:${_data.name} already exists",
+          tcontext.meta.alreadyExists(
+            p: "${tcontext.meta.name}: ${_data.name}",
+          ),
         );
         return;
       }
@@ -179,7 +181,9 @@ class _RuleTemplatesAddOrEditScreenState
       if ((widget.name != _data.name) && names.contains(_data.name)) {
         DialogUtils.showAlertDialog(
           context,
-          "${tcontext.meta.name}:${_data.name} already exists",
+          tcontext.meta.alreadyExists(
+            p: "${tcontext.meta.name}: ${_data.name}",
+          ),
         );
         return;
       }
@@ -187,7 +191,7 @@ class _RuleTemplatesAddOrEditScreenState
     if (_data.rules.isEmpty) {
       DialogUtils.showAlertDialog(
         context,
-        "${tcontext.meta.rule} can not be empty",
+        tcontext.meta.cannotBeEmpty(p: tcontext.meta.rule),
       );
       return;
     }

@@ -34,7 +34,7 @@ import 'package:clashmi/screens/theme_config.dart';
 import 'package:clashmi/screens/theme_define.dart';
 import 'package:clashmi/screens/webview_helper.dart';
 import 'package:clashmi/screens/widgets/segmented_elevated_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:clashmi_vpn_service/state.dart';
 import 'package:clashmi_vpn_service/vpn_service.dart';
 import 'package:quick_actions/quick_actions.dart';
@@ -71,6 +71,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
   Timer? _timerConnectToCore;
   QuickActions? _quickActions;
   bool _quickActionWorking = false;
+  StreamSubscription<AppLocale>? _localeSub;
 
   //final ValueNotifier<String> _memory = ValueNotifier<String>(_kNoMemory);
   final ValueNotifier<String> _trafficSpeed = ValueNotifier<String>(_kNoSpeed);
@@ -109,6 +110,8 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
 
   @override
   void dispose() {
+    _localeSub?.cancel();
+    _localeSub = null;
     VPNService.onEventStateChanged.remove(_onStateChanged);
     AppLifecycleStateNofity.onStateResumed(hashCode, null);
     AppLifecycleStateNofity.onStatePaused(hashCode, null);
@@ -159,16 +162,35 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
         _quickActionWorking = false;
       });
 
+      await _updateQuickActionItems();
+      _localeSub?.cancel();
+      _localeSub = LocaleSettings.getLocaleStream().listen((_) {
+        _updateQuickActionItems();
+      });
+    } catch (err, stacktrace) {
+      Log.w("initQuickAction exception ${err.toString()}");
+    }
+  }
+
+  Future<void> _updateQuickActionItems() async {
+    if (_quickActions == null || (!Platform.isIOS && !Platform.isAndroid)) {
+      return;
+    }
+    try {
       await _quickActions!.setShortcutItems(<ShortcutItem>[
-        ShortcutItem(type: connect, localizedTitle: 'ON', icon: 'ic_launcher'),
         ShortcutItem(
-          type: disconnect,
-          localizedTitle: 'OFF',
+          type: AppSchemeActions.connectAction(),
+          localizedTitle: t.meta.connect,
+          icon: 'ic_launcher',
+        ),
+        ShortcutItem(
+          type: AppSchemeActions.disconnectAction(),
+          localizedTitle: t.meta.disconnect,
           icon: 'ic_launcher',
         ),
       ]);
     } catch (err, stacktrace) {
-      Log.w("initQuickAction exception ${err.toString()}");
+      Log.w("updateQuickActionItems exception ${err.toString()}");
     }
   }
 
@@ -927,8 +949,12 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
       final result = await ClashHttpApi.getNowProxy(
         ClashSettingManager.getConfig().Mode ?? ClashConfigsMode.rule.name,
       );
-      if (result.error != null || result.data!.isEmpty) {
+      if (result.error != null || result.data == null) {
         _proxyNow.value = "";
+      } else if (result.data!.isEmpty) {
+        // A loaded profile can have no visible rule groups. Avoid retrying
+        // every second as we do while the core is still starting.
+        _proxyNow.value = "—";
       } else {
         if (result.data!.length >= 2) {
           if (result.data!.first.delay != null) {
