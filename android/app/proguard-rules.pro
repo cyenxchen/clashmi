@@ -25,7 +25,6 @@
 -keep class io.flutter.view.**  { *; }
 -keep class io.flutter.**  { *; }
 -keep class io.flutter.plugins.**  { *; }
--keep class io.nebula.vpn_service.**  { *; }
 -keep class com.nebula.clashmi.**  { *; }
 -keep class com.cyenx.clashmi.clashmi_vpn_service.** { *; }
 -keep class com.cyenx.clashmi.core.** { *; }

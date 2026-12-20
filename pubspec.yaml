@@ -2,10 +2,10 @@ name: clashmi
 description: clashmi
 
 publish_to: none
-version: 1.0.34+2003
+version: 1.0.35+3000
 environment:
-  sdk: ">=3.13.0 <4.0.0"
-  flutter: ">=3.47.0"
+  sdk: ">=3.12.2 <4.0.0"
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
@@ -13,47 +13,50 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
-  async: 2.13.1
-  collection: 1.19.1
-  convert: 3.1.2
 
+  material_ui: 1.14.0
+  cupertino_ui: 1.1.8
   cupertino_icons: 2.0.0
+  build: 5.0.0
+  async: 2.13.1
+  convert: 3.1.2
+  collection: 1.19.1
   flutter_emoji: 2.5.1
-  device_info_plus: 11.3.0 #13.3.0
-  package_info_plus: 9.0.0 #10.2.1
+  device_info_plus: 13.3.0
+  package_info_plus: 10.2.2
   ffi: 2.2.0
+  nativeapi_flutter: 0.6.3
+  nativeapi: 0.6.3
   url_launcher: 6.3.3
+  dio: 5.11.1
   path_provider: 2.1.6
-  flutter_secure_storage: 10.3.1
-  protocol_handler: 0.1.6 #0.2.0 cause windows jam when exit
+  flutter_secure_storage: 11.2.0
+  protocol_handler: 0.3.1
   json_annotation: 4.12.0
   re_editor: 0.10.0
   re_highlight: 0.0.3
-  permission_handler: 13.0.2
-  launch_at_startup: 0.2.2 #0.5.1 #0.2.2 - 0.3.1 StartupApproved cause reg exceptions
-  provider: 6.1.5+1
+  permission_handler: 13.1.1
+  provider: 6.1.6
   zxing2: 0.2.4
   qr_code_scanner_plus: 2.5.0
-  screen_capturer: 0.2.3
-  screen_retriever: 0.2.2
+  image: 4.13.1
   fast_cached_network_image: 1.3.3+5
-  uuid: 4.6.0 #flutter_test
-  slang: 4.19.2
+  uuid: 4.7.0 #flutter_test
+  slang: 4.19.4
   slang_flutter: 4.19.0
   watcher: 1.2.1
   punycode_converter: 0.2.1
   yaml: 3.1.4
   yaml_writer: 2.1.0
-  scrollview_observer: 1.27.1
+  scrollview_observer: 1.27.3
   after_layout: 1.2.0
   flutter_install_referrer: 3.0.1
-  flutter_single_instance: 1.7.0
+  flutter_single_instance: 2.0.0
   flutter_plugin_android_lifecycle: 2.0.35 #file_picker image_picker
-  file_picker: 11.0.3 #12.2.0
-  image: 4.11.0
+  file_selector: 1.1.0
+  file_picker: 13.6.3
   image_picker: 1.2.4
-  tray_manager: 0.8.3
-  hotkey_manager: 0.3.0
+  hotkey_manager: 0.4.1
   #accessibility_tools: 2.2.2
   logger: 2.8.0
   tuple: 2.0.2
@@ -63,39 +66,33 @@ dependencies:
   open_dir: 0.0.2+1
   path: 1.9.1 #flutter_test
   characters: 1.4.1 #flutter_test
-  win32: 5.15.0
-  win32_registry: 1.1.5 #3.0.3 #flutter_test
-  share_plus: 12.0.2 #13.3.1
+  win32_registry: 3.0.3 #flutter_test
+  share_plus: 13.3.1
   open_file: 4.0.0
   app_installer: 1.3.1
-  app_settings: 9.0.1
+  app_settings: 9.1.0
+  win32: 6.4.0
   mime: 2.1.0
-  http: 1.6.0
-  dio: 5.11.1
-  http_parser: 4.1.2
+  http: 1.7.0
+  http_parser: 4.1.3
   icloud_storage: 2.2.0 #https://github.com/lollipopkit/flutter_server_box/blob/d94b2a7805891da3e652a9a65cc0c774a2ec6db4/lib/core/utils/sync/icloud.dart#L32
   archive: 4.7.1
-  build: 5.0.0
   #detect_proxy_setting: 0.0.10
   flutter_js: 0.8.7
   quick_actions: 1.1.1
   #overrides
-  flutter_inappwebview:
-    #path: ../../KaringX/flutter_inappwebview/flutter_inappwebview
-    git:
-      url: https://github.com/KaringX/flutter_inappwebview.git
-      ref: 8da513f6003fef0830e57a999a38211feb949eb8 #v6.2.0-beta.3
-      path: flutter_inappwebview
-  window_manager: 0.5.0
-  webdav_client_plus: 1.0.2
+  screen_capturer: 0.2.3
+  flutter_inappwebview: 6.2.0-beta.3
+  webdav_client_plus: 3.0.1
   android_package_manager: 0.7.1
   move_to_background: 1.0.2
+
   clashmi_vpn_service:
     path: ../clashmi-vpn-service/
 
 dev_dependencies:
   source_gen: 4.3.1
-  build_runner: 2.17.1
+  build_runner: 2.17.2
   flutter_launcher_icons: 0.14.4
   flutter_test:
     sdk: flutter
@@ -104,30 +101,55 @@ dev_dependencies:
   json_serializable: 6.15.2 #dart run build_runner build
 
 dependency_overrides:
-  path_provider_foundation: 2.3.2
+  path_provider_foundation: 2.4.4
+  app_installer:
+    #path: ../app_installer
+    git:
+      url: https://github.com/KaringX/app_installer.git
+      ref: 667f1a45a531f71c17a95090c73cd71f1a2c845d
+  flutter_inappwebview:
+    #path: ../../KaringX/flutter_inappwebview/flutter_inappwebview
+    git:
+      url: https://github.com/KaringX/flutter_inappwebview.git
+      ref: 8da513f6003fef0830e57a999a38211feb949eb8 #v6.2.0-beta.3
+      path: flutter_inappwebview
   flutter_inappwebview_linux:
     path: third_party/flutter_inappwebview_linux_stub
-  window_manager: #0.5.0
-    #path: ../window_manager/packages/
-    git:
-      url: https://github.com/KaringX/window_manager.git
-      ref: bf21977eaa4e6035b1d81e249f91525a74f86ffd
-      path: packages/window_manager
   webdav_client_plus:
     #path: ../webdav_client/
     git:
       url: https://github.com/KaringX/webdav_client.git
-      ref: 31a595825988621d0037fcca935e6020a57475dc
-  android_package_manager: #0.7.1
+      ref: a87bafcaa3d31adfa698243a5d98a6dd6832f9f7
+  android_package_manager:
     #path: ../android_package_manager
     git:
       url: https://github.com/KaringX/android_package_manager.git
-      ref: 7b6be178b17c55e715a3575330d2330cbc812b1d
-  move_to_background: #1.0.2
+      ref: 7290054c962a7534cf59fab79fd5942d71a299ef
+  move_to_background:
     #path: ../move_to_background/
     git:
       url: https://github.com/KaringX/move_to_background.git
-      ref: 9720fa00946af134caf04b05702230d4329f857f
+      ref: d86729b113f315a73adb331a2a1544c84df36896
+  screen_capturer:
+    #path: ../screen_capturer/packages/screen_capturer
+    git:
+      url: https://github.com/KaringX/screen_capturer.git
+      ref: 4ee090fc0ddb33d206def614a043641f5a6ef091
+      path: packages/screen_capturer
+  screen_capturer_windows:
+    #path: ../screen_capturer/packages/screen_capturer_windows
+    git:
+      url: https://github.com/KaringX/screen_capturer.git
+      ref: 4ee090fc0ddb33d206def614a043641f5a6ef091
+      path: packages/screen_capturer_windows
+  flutter_js:
+    #path: ../flutter_js
+    git:
+      url: https://github.com/KaringX/flutter_js.git
+      ref: 3e2ba3c97ca0ea01f7c85d9aee97015282103fdd
+    #git:
+      #url: https://github.com/KaringX/board-service.git
+      #ref: master
 flutter:
   uses-material-design: true
   assets:
@@ -136,7 +158,6 @@ flutter:
     - assets/txts/
     - assets/fonts/
     - assets/images/
-    - assets/datas/geodata_manifest.json
     - path: assets/datas/geoip.zip
     - path: assets/datas/geosite.zip
     - path: assets/datas/geosite_codes.txt
@@ -144,10 +165,6 @@ flutter:
       platforms: [windows, linux, macos, android, ios]
     - path: assets/datas/ASN.mmdb
       platforms: [windows, linux, macos, android]
-    - path: assets/datas/GeoSite.dat
-      platforms: [android]
-    - path: assets/datas/GeoIP.dat
-      platforms: [android]
 
   fonts:
     - family: Emoji # from hiddify

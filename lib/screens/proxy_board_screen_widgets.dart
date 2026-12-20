@@ -10,7 +10,7 @@ import 'package:clashmi/screens/dialog_utils.dart';
 import 'package:clashmi/screens/theme_define.dart';
 import 'package:clashmi/screens/widgets/sheet.dart';
 import 'package:fast_cached_network_image/fast_cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ProxyScreenProxiesNodeWidgetController {
   void Function()? onTesting;
@@ -137,13 +137,7 @@ class _ProxyScreenProxiesNodeWidget
     double iconSize = 20;
     var widgets = [];
     for (var node in _nodes) {
-      if (node.type != ClashProtocolType.urltest.name &&
-          node.type != ClashProtocolType.selector.name &&
-          node.type != ClashProtocolType.fallback.name &&
-          node.type != ClashProtocolType.loadBalance.name) {
-        continue;
-      }
-      if (node.hidden) {
+      if (!node.isVisibleGroup) {
         continue;
       }
       final selectedNode = _nodes

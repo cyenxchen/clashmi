@@ -8,7 +8,7 @@ import 'package:clashmi/app/utils/log.dart';
 import 'package:clashmi/app/utils/platform_utils.dart';
 import 'package:clashmi/app/utils/vpn_action_handler.dart';
 import 'package:clashmi/i18n/strings.g.dart';
-import 'package:tray_manager/tray_manager.dart';
+import 'package:nativeapi_flutter/nativeapi_flutter.dart';
 
 class TrayMenuMode {
   void Function()? _onModeChanged;
@@ -294,6 +294,10 @@ class Tray {
     if (!PlatformUtils.isPC()) {
       return;
     }
+    if (!TrayManager.instance.isSupported()) {
+      Log.w("Tray icon is not supported on this desktop/session");
+      return;
+    }
     _openExitOnly = openExitOnly;
     _onOpen = onOpen;
     _onExit = onExit;
@@ -314,7 +318,9 @@ class Tray {
         }
       });
       _trayIcon!.icon = ImageAsset.fromAsset(_getIconDisconnected());
-      _trayIcon!.setVisible(true);
+      if (!_trayIcon!.setVisible(true)) {
+        Log.w("Tray icon could not be shown");
+      }
 
       if (!Platform.isLinux) {
         _trayIcon!.setTooltip(AppUtils.getName());
@@ -322,7 +328,9 @@ class Tray {
     } catch (e) {
       Log.e("Tray Icon initialization exception: $e");
     }
-
+    LocaleSettings.getLocaleStream().listen((event) {
+      _reloadMenu();
+    });
     _initMenus();
     if (Platform.isLinux) {
       _updateContextMenu();
@@ -350,7 +358,7 @@ class Tray {
     );
   }
 
-  void reloadMenu() {
+  void _reloadMenu() {
     if (_trayIcon == null) {
       return;
     }

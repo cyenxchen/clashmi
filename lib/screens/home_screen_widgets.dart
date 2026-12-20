@@ -34,7 +34,7 @@ import 'package:clashmi/screens/theme_config.dart';
 import 'package:clashmi/screens/theme_define.dart';
 import 'package:clashmi/screens/webview_helper.dart';
 import 'package:clashmi/screens/widgets/segmented_elevated_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:clashmi_vpn_service/state.dart';
 import 'package:clashmi_vpn_service/vpn_service.dart';
 import 'package:quick_actions/quick_actions.dart';
@@ -949,8 +949,12 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
       final result = await ClashHttpApi.getNowProxy(
         ClashSettingManager.getConfig().Mode ?? ClashConfigsMode.rule.name,
       );
-      if (result.error != null || result.data!.isEmpty) {
+      if (result.error != null || result.data == null) {
         _proxyNow.value = "";
+      } else if (result.data!.isEmpty) {
+        // A loaded profile can have no visible rule groups. Avoid retrying
+        // every second as we do while the core is still starting.
+        _proxyNow.value = "—";
       } else {
         if (result.data!.length >= 2) {
           if (result.data!.first.delay != null) {

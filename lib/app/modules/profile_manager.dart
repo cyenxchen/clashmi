@@ -65,6 +65,7 @@ class ProfileSetting {
     this.update,
     this.updateFailed,
     this.url = "",
+    this.path = "",
     this.xhwid = false,
     this.decryptPasswordAES = "",
     this.delayTestUrl,
@@ -81,6 +82,7 @@ class ProfileSetting {
   DateTime? update;
   DateTime? updateFailed;
   String url;
+  String path;
   String userAgent;
   bool xhwid = false;
   String decryptPasswordAES = "";
@@ -106,6 +108,7 @@ class ProfileSetting {
     'update_interval_prefer_by_profile': updateIntervalPreferByProfile,
     'update': update.toString(),
     'url': url,
+    'path': path,
     'user_agent': userAgent,
     'xhwid': xhwid,
     'decrypt_password_aes': decryptPasswordAES,
@@ -151,6 +154,7 @@ class ProfileSetting {
       update = DateTime.tryParse(updateTime);
     }
     url = map['url'] ?? '';
+    path = map['path'] ?? '';
     userAgent = map['user_agent'] ?? '';
     xhwid = map['xhwid'] ?? false;
     decryptPasswordAES =
@@ -205,6 +209,10 @@ class ProfileSetting {
 
   bool isRemote() {
     return url.isNotEmpty;
+  }
+
+  bool isLocal() {
+    return path.isNotEmpty;
   }
 
   String getShowName() {
@@ -287,6 +295,7 @@ class ProfileSetting {
     ps.update = update;
     ps.updateFailed = updateFailed;
     ps.url = url;
+    ps.path = path;
     ps.userAgent = userAgent;
     ps.xhwid = xhwid;
     ps.decryptPasswordAES = decryptPasswordAES;
@@ -520,13 +529,19 @@ class ProfileManager {
       });
       if (index < 0) {
         _config.profiles.add(
-          ProfileSetting(id: id, remark: remark, update: DateTime.now()),
+          ProfileSetting(
+            id: id,
+            remark: remark,
+            update: DateTime.now(),
+            path: filePath,
+          ),
         );
       } else {
         _config.profiles[index] = ProfileSetting(
           id: id,
           remark: remark,
           update: DateTime.now(),
+          path: filePath,
         );
       }
 
