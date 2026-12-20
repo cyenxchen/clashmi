@@ -21,6 +21,12 @@ allprojects {
                     }
                     androidExt.ndkVersion = "28.2.13676358"
 
+                    // flutter_js inherits Kotlin JVM 17 but defaults Java to 11.
+                    if (project.name == "flutter_js") {
+                        androidExt.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
+                        androidExt.compileOptions.targetCompatibility = JavaVersion.VERSION_17
+                    }
+
                     if (androidExt.namespace == null) {
                         androidExt.namespace = project.group.toString()
                     }
