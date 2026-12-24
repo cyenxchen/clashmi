@@ -1959,7 +1959,7 @@ class GroupHelper {
         builder: (context) => GroupScreen(
           title: tcontext.meta.settingCore,
           getOptions: getOptions,
-          onDone: (context) async {
+          onDone: (context, SetStateCallback? setstate) async {
             final result = await VPNService.getFinalPatchPreview();
             if (!context.mounted) {
               return false;

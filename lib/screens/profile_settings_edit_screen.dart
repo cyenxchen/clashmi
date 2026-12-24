@@ -10,15 +10,15 @@ import 'package:clashmi/screens/dialog_utils.dart';
 import 'package:clashmi/screens/group_item_creator.dart';
 import 'package:clashmi/screens/group_item_options.dart';
 import 'package:clashmi/screens/group_screen.dart';
-
 import 'package:clashmi/screens/proxygroup_screen.dart';
 import 'package:clashmi/screens/theme_config.dart';
 import 'package:clashmi/screens/theme_define.dart';
 import 'package:clashmi/screens/widgets/framework.dart';
 import 'package:clashmi/screens/widgets/sheet.dart';
+import 'package:clashmi/screens/widgets/text.dart';
 import 'package:clashmi/screens/widgets/text_field.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tuple/tuple.dart';
 
 class ProfilesSettingsEditScreen extends LasyRenderingStatefulWidget {
@@ -545,7 +545,7 @@ class _ProfilesSettingsEditScreenState
       }
       widgets.add(
         ListTile(
-          title: Text("${i + 1} ${node.name}"),
+          title: EmojiText("${i + 1} ${node.name}"),
           subtitle: subtitle.isEmpty
               ? Text(node.type)
               : Row(
