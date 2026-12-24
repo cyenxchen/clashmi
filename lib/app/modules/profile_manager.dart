@@ -25,6 +25,8 @@ import 'package:path/path.dart' as path;
 import 'package:tuple/tuple.dart';
 
 const int kRemarkMaxLength = 32;
+const String _ageArmorHeader = "-----BEGIN AGE ENCRYPTED FILE-----";
+const String _ageArmorFooter = "-----END AGE ENCRYPTED FILE-----";
 
 enum OverwriteMode {
   overwrite(name: "overwrite"),
@@ -572,7 +574,7 @@ class ProfileManager {
     if (content.startsWith("<!DOCTYPE html>") || content.startsWith("<html")) {
       return ReturnResultError(t.meta.invalidFormatHtml);
     }
-    if (content.startsWith("-----BEGIN AGE ENCRYPTED FILE-----")) {
+    if (content.startsWith(_ageArmorHeader)) {
       return ReturnResultError("AGE encrypted profiles are not supported");
     }
     if (!content.contains("proxies") && !content.contains("proxy-providers")) {
@@ -985,14 +987,18 @@ class ProfileManager {
         subscriptionEncryption.first.trim() != "true") {
       return null;
     }
-    if (passwordAES.isEmpty) {
-      return ReturnResultError(t.meta.profileEncryptedNoPassword);
-    }
     final file = File(filePath);
     if (!await file.exists()) {
       return null;
     }
     final content = await file.readAsString();
+    if (content.startsWith(_ageArmorHeader) &&
+        content.contains(_ageArmorFooter)) {
+      return null;
+    }
+    if (passwordAES.isEmpty) {
+      return ReturnResultError(t.meta.profileEncryptedNoPassword);
+    }
     final decodedContent = ProfileDecryptUtils.aesDecrypt(passwordAES, content);
     if (decodedContent == null) {
       return ReturnResultError(t.meta.profileDecryptFailed);
