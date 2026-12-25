@@ -67,6 +67,9 @@ jobs:
       - name: Build debug APK
         run: flutter build apk --debug --target-platform android-arm64
 
+      - name: Check release lint
+        run: cd android && ./gradlew :app:lintVitalRelease -Ptarget-platform=android-arm64
+
       - name: Upload debug APK on failure
         if: failure()
         uses: actions/upload-artifact@v6
