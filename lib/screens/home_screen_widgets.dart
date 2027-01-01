@@ -22,6 +22,7 @@ import 'package:clashmi/app/utils/path_utils.dart';
 import 'package:clashmi/app/utils/platform_utils.dart';
 import 'package:clashmi/app/utils/vpn_action_handler.dart';
 import 'package:clashmi/i18n/strings.g.dart';
+import 'package:clashmi/i18n/wifi_pause.dart';
 import 'package:clashmi/screens/about_screen.dart';
 import 'package:clashmi/screens/dialog_utils.dart';
 import 'package:clashmi/screens/file_view_screen.dart';
@@ -68,6 +69,10 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
   //static final String _kNoMemory = "0 B   0 B";
   final FocusNode _focusNodeConnect = FocusNode();
   FlutterVpnServiceState _state = FlutterVpnServiceState.disconnected;
+  String _pausedWifi = '';
+  bool _pauseBlocked = false;
+  bool _resumeFailed = false;
+  int _stateRevision = 0;
   Timer? _timerStateChecker;
   Timer? _timerConnectToCore;
   QuickActions? _quickActions;
@@ -153,7 +158,8 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
             );
           }
         } else if (shortcutType == disconnect) {
-          if (state == FlutterVpnServiceState.connected) {
+          if (state == FlutterVpnServiceState.connected ||
+              state == FlutterVpnServiceState.paused) {
             await stop();
           }
           MoveToBackgroundUtils.moveToBackground(
@@ -200,6 +206,8 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
     final tcontext = Translations.of(context);
     final theme = Theme.of(context);
 
+    final paused = _state == FlutterVpnServiceState.paused;
+    final wifi = WifiPauseText.of(context);
     bool connected = _state == FlutterVpnServiceState.connected;
     final currentProfile = ProfileManager.getCurrent();
     final currentProfileName = currentProfile?.getShowName() ?? "";
@@ -244,13 +252,19 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
                     width: 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: connected ? Colors.green : Colors.grey,
+                      color: paused
+                          ? Colors.amber
+                          : connected
+                          ? Colors.green
+                          : Colors.grey,
                       shape: BoxShape.circle,
                     ),
                   ),
                   SizedBox(width: 10),
                   Text(
-                    connected
+                    paused
+                        ? wifi.paused
+                        : connected
                         ? tcontext.meta.connected
                         : tcontext.meta.disconnected,
                     textAlign: TextAlign.left,
@@ -264,7 +278,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
                     child: FittedBox(
                       fit: BoxFit.fill,
                       child: Switch.adaptive(
-                        value: _state == FlutterVpnServiceState.connected,
+                        value: connected || paused,
                         activeThumbColor: color != null ? null : Colors.white,
                         activeTrackColor: color != null
                             ? null
@@ -323,14 +337,24 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
               ),
             ],
           ),
-          /*connected
-              ? Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                  ValueListenableBuilder<String>(
-                    builder: _buildWithTrafficSpeedValue,
-                    valueListenable: _memory,
-                  ),
-                ])
-              : const SizedBox.shrink(),*/
+          if (paused) ...[
+            Text(_pausedWifi, maxLines: 1, overflow: TextOverflow.ellipsis),
+            TextButton.icon(
+              onPressed: _pausedWifi.isEmpty
+                  ? null
+                  : () async {
+                      final ok = await FlutterVpnService.resumeWifiPause(
+                        _pausedWifi,
+                      );
+                      if (!ok && mounted) await _checkState();
+                    },
+              icon: const Icon(Icons.play_arrow),
+              label: Text(wifi.resume),
+            ),
+          ],
+          if (_pauseBlocked && connected) Text(wifi.blocked),
+          if (_resumeFailed && _state == FlutterVpnServiceState.disconnected)
+            Text(wifi.failed),
           connected
               ? Row(
                   mainAxisAlignment: MainAxisAlignment.start,
@@ -780,11 +804,28 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
     FlutterVpnServiceState state,
     Map<String, String> params,
   ) async {
+    if (!mounted) return;
+    _stateRevision++;
+    final name = state == FlutterVpnServiceState.paused
+        ? params['ssid'] ?? _pausedWifi
+        : '';
+    final blocked = params['blocked'] == 'true';
+    final failed = params['failed'] == 'true';
+    final changed =
+        name != _pausedWifi ||
+        blocked != _pauseBlocked ||
+        failed != _resumeFailed;
+    _pausedWifi = name;
+    _pauseBlocked = blocked;
+    _resumeFailed = failed;
     if (_state == state) {
+      if (changed) setState(() {});
       return;
     }
     _state = state;
-    if (state == FlutterVpnServiceState.disconnected) {
+    if (state == FlutterVpnServiceState.disconnected ||
+        state == FlutterVpnServiceState.paused) {
+      if (state == FlutterVpnServiceState.paused) Zashboard.stop();
       _disconnectToCore();
       Biz.vpnStateChanged(false);
     } else if (state == FlutterVpnServiceState.connecting) {
@@ -796,7 +837,6 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
     } else if (state == FlutterVpnServiceState.reasserting) {
       _disconnectToCore();
     } else if (state == FlutterVpnServiceState.disconnecting) {
-      _stopStateCheckTimer();
       Zashboard.stop();
     } else {
       _disconnectToCore();
@@ -844,8 +884,16 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
   }
 
   Future<void> _checkState() async {
-    var state = await VPNService.getState();
-    await _onStateChanged(state, {});
+    final revision = _stateRevision;
+    final info = Platform.isAndroid
+        ? await FlutterVpnService.wifiPauseStatus()
+        : <String, String>{};
+    final state = info.containsKey('state')
+        ? FlutterVpnServiceState.fromName(info['state'])
+        : await VPNService.getState();
+    if (mounted && revision == _stateRevision) {
+      await _onStateChanged(state, info);
+    }
   }
 
   void _startStateCheckTimer() {
@@ -906,6 +954,7 @@ class _HomeScreenWidgetPart1 extends State<HomeScreenWidgetPart1> {
       return;
     }
     await _updateConnections();
+    if (!mounted || _state != FlutterVpnServiceState.connected) return;
     const Duration duration = Duration(seconds: 1);
     _timerConnectToCore ??= Timer.periodic(duration, (timer) async {
       if (AppLifecycleStateNofity.isPaused()) {

@@ -233,7 +233,8 @@ class _HomeScreenState extends LasyRenderingState<HomeScreen>
     FlutterVpnServiceState state,
     Map<String, String> params,
   ) async {
-    if (state == FlutterVpnServiceState.disconnected) {
+    if (state == FlutterVpnServiceState.disconnected ||
+        state == FlutterVpnServiceState.paused) {
       Biz.vpnStateChanged(false);
     } else if (state == FlutterVpnServiceState.connecting) {
     } else if (state == FlutterVpnServiceState.connected) {

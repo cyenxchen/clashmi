@@ -46,7 +46,7 @@ class TileService : TileService() {
                             val state = intent.getStringExtra(EXTRA_STATE)
                             writeLog("stateChanged state=$state")
                             when (state) {
-                                "connected" -> updateTile(true)
+                                "connected", "paused" -> updateTile(true)
                                 "disconnected" -> updateTile(false)
                                 "connecting",
                                 "disconnecting" -> updateTile(null)
@@ -85,7 +85,7 @@ class TileService : TileService() {
         val state = ClashmiVpnStatus.currentState()
         writeLog("onClick state=$state validConfig=${isValid()}")
         when (state) {
-            "connected",
+            "connected", "paused",
             "connecting" -> {
                 requestStop()
                 // Keep the tile busy until the service broadcasts that native
@@ -129,7 +129,7 @@ class TileService : TileService() {
     private fun update() {
         val state = ClashmiVpnStatus.currentState()
         val active = when (state) {
-            "connected" -> true
+            "connected", "paused" -> true
             "disconnected" -> if (isValid()) false else null
             "connecting",
             "disconnecting" -> null
@@ -147,6 +147,10 @@ class TileService : TileService() {
                         false -> Tile.STATE_INACTIVE
                         else -> Tile.STATE_UNAVAILABLE
                     }
+            if (Build.VERSION.SDK_INT >= 29) {
+                subtitle = if (ClashmiVpnStatus.currentState() == "paused")
+                    getString(com.cyenx.clashmi.clashmi_vpn_service.R.string.wifi_paused) else null
+            }
             writeLog("updateTile state=$state")
             updateTile()
         }

@@ -22,6 +22,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 
 import 'package:clashmi_vpn_service/proxy_manager.dart';
+import 'package:clashmi_vpn_service/state.dart';
 import 'package:path/path.dart' as path;
 import 'package:yaml/yaml.dart';
 
@@ -877,11 +878,12 @@ class ClashSettingManager {
       callback();
     }
 
-    bool run = await VPNService.getStarted();
-    if (!run) {
-      return null;
+    final state = await VPNService.getState();
+    if (state == FlutterVpnServiceState.paused) {
+      return VPNService.reload(const Duration(seconds: 60));
     }
-    return await ClashHttpApi.setConfigsMode(mode.name);
+    if (state != FlutterVpnServiceState.connected) return null;
+    return ClashHttpApi.setConfigsMode(mode.name);
   }
 
   static ClashConfigsMode getConfigsMode() {

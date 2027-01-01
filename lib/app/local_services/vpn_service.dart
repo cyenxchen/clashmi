@@ -503,13 +503,18 @@ class VPNService {
     if (prepareResult != null) {
       return prepareResult;
     }
-    var started = await getStarted();
-    if (!started) {
+    final state = await getState();
+    if (state != FlutterVpnServiceState.connected &&
+        state != FlutterVpnServiceState.paused) {
       return null;
     }
     final enable = await getSystemProxyEnable();
     try {
       bool reinstall = await _prepareConfig(profile);
+      if (state == FlutterVpnServiceState.paused &&
+          await getState() != FlutterVpnServiceState.connected) {
+        return null;
+      }
       if (reinstall) {
         await uninstall();
       }

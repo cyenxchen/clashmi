@@ -27,6 +27,8 @@ import 'package:clashmi/app/utils/url_launcher_utils.dart';
 import 'package:clashmi/i18n/strings.g.dart';
 import 'package:clashmi/i18n/fork_network_location.dart';
 import 'package:clashmi/screens/fork_network_location_screen.dart';
+import 'package:clashmi/i18n/wifi_pause.dart';
+import 'package:clashmi/screens/wifi_pause_screen.dart';
 import 'package:clashmi/screens/backup_and_sync_icloud_screen.dart';
 import 'package:clashmi/screens/backup_and_sync_lan_sync_screen.dart';
 import 'package:clashmi/screens/backup_and_sync_webdav_screen.dart';
@@ -1172,6 +1174,18 @@ class GroupHelper {
           ),
         ),
         if (Platform.isAndroid) ...[
+          GroupItemOptions(
+            pushOptions: GroupItemPushOptions(
+              name: WifiPauseText.of(context).title,
+              icon: Icons.wifi,
+              onPush: () async {
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const WifiPauseScreen()),
+                );
+              },
+            ),
+          ),
           GroupItemOptions(
             pushOptions: GroupItemPushOptions(
               name: ForkNetworkLocationText.of(context).title,
