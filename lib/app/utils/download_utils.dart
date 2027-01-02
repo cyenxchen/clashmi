@@ -10,16 +10,28 @@ import 'package:clashmi/app/utils/log.dart';
 abstract final class DownloadUtils {
   static Future<ReturnResult<HttpHeaders>> download(
     Uri uri,
-    String downloadPath,
-  ) async {
+    String downloadPath, {
+    DownloadTransfer? transfer,
+  }) async {
     List<int?> ports = await VPNService.getPortsByPrefer(true);
-    late ReturnResult<HttpHeaders> result;
+    var result = ReturnResult<HttpHeaders>(
+      error: ReturnResultError("No download route"),
+    );
     for (var port in ports) {
-      result = await downloadWithPort(uri, downloadPath, null, false, port);
+      if (transfer?.cancelled == true) break;
+      transfer?.onProgress(0, null);
+      result = await downloadWithPort(
+        uri,
+        downloadPath,
+        null,
+        false,
+        port,
+        transfer: transfer,
+      );
       if (result.error == null) {
         return result;
       }
-      if (result.error!.message.contains("404")) {
+      if (result.error!.message == "${HttpUtils.kStatusError} 404") {
         return result;
       }
     }
@@ -33,6 +45,7 @@ abstract final class DownloadUtils {
     bool xhwid,
     int? port, {
     Duration? timeout,
+    DownloadTransfer? transfer,
   }) async {
     String downloadPathTemp = "$downloadPath.tmp";
     if (!await FileUtils.deletePath(downloadPathTemp)) {
@@ -48,6 +61,7 @@ abstract final class DownloadUtils {
       useAgent,
       xhwid,
       timeout,
+      transfer: transfer,
     );
 
     if (result.error != null) {

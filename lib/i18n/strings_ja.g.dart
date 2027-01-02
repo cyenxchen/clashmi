@@ -158,6 +158,10 @@ class _Translations$VersionUpdateScreen$ja implements Translations$VersionUpdate
 	final TranslationsJa _root; // ignore: unused_field
 
 	// Translations
+	@override String get downloading => 'ダウンロード中…';
+	@override String get verifying => 'アップデートを検証中…';
+	@override String get downloadFailed => 'ダウンロードまたは検証に失敗しました。';
+	@override String get retry => '再試行';
 	@override String versionReady({required Object p}) => '新しいバージョン [${p}] の準備ができました';
 	@override String get update => '再起動して更新';
 	@override String get cancel => '今はしない';
@@ -658,6 +662,10 @@ extension on TranslationsJa {
 			'NetCheckScreen.empty' => '<空>',
 			'NetCheckScreen.httpStatus' => ({required Object p}) => 'HTTP ステータス: ${p}',
 			'NetCheckScreen.os' => ({required Object p}) => 'OS: ${p}',
+			'VersionUpdateScreen.downloading' => 'ダウンロード中…',
+			'VersionUpdateScreen.verifying' => 'アップデートを検証中…',
+			'VersionUpdateScreen.downloadFailed' => 'ダウンロードまたは検証に失敗しました。',
+			'VersionUpdateScreen.retry' => '再試行',
 			'VersionUpdateScreen.versionReady' => ({required Object p}) => '新しいバージョン [${p}] の準備ができました',
 			'VersionUpdateScreen.update' => '再起動して更新',
 			'VersionUpdateScreen.cancel' => '今はしない',

@@ -1,11 +1,11 @@
 // ignore_for_file: unused_catch_stack
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
-import 'package:app_installer/app_installer.dart';
 import 'package:clashmi/app/local_services/vpn_service.dart';
-import 'package:clashmi/app/modules/auto_update_manager.dart';
+import 'package:clashmi/app/modules/update_download.dart';
 import 'package:clashmi/app/utils/install_referrer_utils.dart';
 import 'package:clashmi/app/utils/log.dart';
 import 'package:clashmi/i18n/strings.g.dart';
@@ -22,7 +22,14 @@ class VersionUpdateScreen extends LasyRenderingStatefulWidget {
     return const RouteSettings(name: "VersionUpdateScreen");
   }
 
-  const VersionUpdateScreen({super.key});
+  const VersionUpdateScreen({
+    super.key,
+    required this.updates,
+    required this.retry,
+  });
+
+  final UpdateDownload updates;
+  final Future<void> Function() retry;
 
   @override
   State<VersionUpdateScreen> createState() => _VersionUpdateScreenState();
@@ -31,102 +38,169 @@ class VersionUpdateScreen extends LasyRenderingStatefulWidget {
 class _VersionUpdateScreenState
     extends LasyRenderingState<VersionUpdateScreen> {
   bool _installing = false;
+  bool _retrying = false;
+  Timer? _reset;
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _resetInstall);
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
+    _reset?.cancel();
     super.dispose();
+  }
+
+  void _resetInstall() {
+    if (_reset == null) return;
+    _reset?.cancel();
+    _reset = null;
+    _installing = false;
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _retry() async {
+    if (_retrying) return;
+    _retrying = true;
+    setState(() {});
+    try {
+      await widget.retry();
+    } finally {
+      _retrying = false;
+      if (mounted) setState(() {});
+    }
+  }
+
+  String _size(int bytes) {
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KiB';
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MiB';
   }
 
   @override
   Widget build(BuildContext context) {
-    final tcontext = Translations.of(context);
-    var checkVersion = AutoUpdateManager.getVersionCheck();
-
+    final strings = Translations.of(context);
+    final labels = strings.VersionUpdateScreen;
     return Scaffold(
-      appBar: PreferredSize(preferredSize: Size.zero, child: AppBar()),
-      body: Stack(
-        children: [
-          Container(
-            margin: const EdgeInsets.only(top: 20, left: 20, right: 20),
-            alignment: Alignment.center,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+      appBar: AppBar(title: Text(strings.meta.autoUpdate)),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: ValueListenableBuilder(
+              valueListenable: widget.updates,
+              builder: (context, status, _) {
+                final target = status.target;
+                if (target == null) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted &&
+                        widget.updates.value.target == null &&
+                        ModalRoute.of(context)?.isCurrent == true) {
+                      Navigator.maybePop(context);
+                    }
+                  });
+                  return const SizedBox.shrink();
+                }
+                final phase = status.phase;
+                final ready = phase == UpdatePhase.ready;
+                final total = status.total;
+                final fraction = total == null || total <= 0
+                    ? null
+                    : (status.received / total).clamp(0.0, 1.0);
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      tcontext.VersionUpdateScreen.versionReady(
-                        p: checkVersion.version,
-                      ),
+                      ready
+                          ? labels.versionReady(p: target.version)
+                          : strings.meta.hasNewVersion(p: target.version),
+                      textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: ThemeConfig.kFontSizeListItem,
                         fontWeight: ThemeConfig.kFontWeightListItem,
                         color: ThemeDefine.kColorBlue,
                       ),
                     ),
-                    const SizedBox(height: 30),
-                    SizedBox(
-                      height: 45.0,
-                      child: ElevatedButton(
+                    const SizedBox(height: 24),
+                    if (phase == UpdatePhase.downloading) ...[
+                      Text(labels.downloading),
+                      const SizedBox(height: 12),
+                      LinearProgressIndicator(value: fraction),
+                      const SizedBox(height: 8),
+                      Text(
+                        fraction == null
+                            ? _size(status.received)
+                            : '${(fraction * 100).floor()}%   ${_size(status.received)} / ${_size(total!)}',
+                        textDirection: TextDirection.ltr,
+                      ),
+                    ] else if (phase == UpdatePhase.verifying) ...[
+                      Text(labels.verifying),
+                      const SizedBox(height: 12),
+                      const LinearProgressIndicator(),
+                    ] else if (ready)
+                      ElevatedButton(
                         onPressed: _installing
                             ? null
-                            : () async {
-                                await checkReplace();
-                              },
-                        child: _installing
-                            ? SizedBox(
-                                width: 26,
-                                height: 26,
-                                child: RepaintBoundary(
-                                  child: CircularProgressIndicator(
-                                    color: ThemeDefine.kColorGreenBright,
-                                  ),
-                                ),
-                              )
-                            : Text(tcontext.VersionUpdateScreen.update),
+                            : () => checkReplace(target),
+                        child: Text(labels.update),
+                      )
+                    else ...[
+                      if (phase == UpdatePhase.failed) ...[
+                        Text(
+                          labels.downloadFailed,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      ElevatedButton(
+                        onPressed: _retrying ? null : _retry,
+                        child: Text(
+                          phase == UpdatePhase.failed
+                              ? labels.retry
+                              : strings.meta.download,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
-                ),
-              ],
+                );
+              },
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 
-  Future<void> checkReplace() async {
-    String? installer = await AutoUpdateManager.checkReplace();
-    if (!mounted) {
-      return;
-    }
-    if (installer == null) {
-      Navigator.pop(context);
-      return;
-    }
-    if (_installing) {
-      return;
-    }
+  Future<void> checkReplace(UpdateTarget target) async {
+    if (_installing) return;
     _installing = true;
     setState(() {});
     try {
-      if (Platform.isAndroid) {
-        Log.i(
-          "VersionUpdateScreen.checkReplace Android install start $installer",
-        );
-        await AppInstaller.installApk(installer);
-        Log.i(
-          "VersionUpdateScreen.checkReplace Android install intent dispatched $installer",
-        );
-      } else {
-        await VPNService.stop();
+      final installer = await widget.updates.installer(target);
+      if (!mounted ||
+          installer == null ||
+          widget.updates.value.target != target) {
+        return;
       }
+      if (target.extension == '.apk') {
+        // The plugin's Dart wrapper discards the native launch result.
+        final launched = await const MethodChannel(
+          'app_installer',
+        ).invokeMethod<bool>('installApk', {'apkPath': installer});
+        if (launched != true) {
+          widget.updates.invalidate(target);
+          if (mounted && widget.updates.value.target == target) await _retry();
+        } else if (mounted) {
+          _reset = Timer(const Duration(seconds: 3), _resetInstall);
+        }
+        return;
+      }
+      await VPNService.stop();
       if (Platform.isWindows) {
         await launchUrl(Uri(path: installer, scheme: 'file'));
         await ServicesBinding.instance.exitApplication(AppExitType.required);
@@ -140,8 +214,6 @@ class _VersionUpdateScreenState
 
         String? password = await DialogUtils.showPasswordInputDialog(context);
         if (password == null || password.isEmpty) {
-          _installing = false;
-          setState(() {});
           return;
         }
         final shell = Platform.environment['SHELL'] ?? 'bash';
@@ -152,8 +224,6 @@ class _VersionUpdateScreenState
         } else if (channelName.toLowerCase().contains("rpm")) {
           arguments.add('echo "$password" | sudo -S rpm -i "$installer"');
         } else if (channelName.toLowerCase().contains("appimage")) {
-          _installing = false;
-          setState(() {});
           return;
         } else {
           arguments.add('echo "$password" | sudo -S dpkg -i "$installer"');
@@ -161,8 +231,6 @@ class _VersionUpdateScreenState
         final result = await Process.run(shell, arguments);
         if (result.exitCode != 0) {
           if (!mounted) {
-            _installing = false;
-            setState(() {});
             return;
           }
           final tcontext = Translations.of(context);
@@ -176,24 +244,18 @@ class _VersionUpdateScreenState
             showFAQ: true,
             withVersion: true,
           );
-          _installing = false;
-          setState(() {});
           return;
         }
         await ServicesBinding.instance.exitApplication(AppExitType.required);
       }
     } catch (err, stacktrace) {
       Log.w("VersionUpdateScreen.checkReplace exception ${err.toString()}");
-      _installing = false;
-      if (!mounted) {
-        return;
+      if (mounted) DialogUtils.showExceptionDialog(context, err, stacktrace);
+    } finally {
+      if (_reset == null) {
+        _installing = false;
+        if (mounted) setState(() {});
       }
-      DialogUtils.showExceptionDialog(context, err, stacktrace);
-      setState(() {});
-    }
-    _installing = false;
-    if (mounted) {
-      setState(() {});
     }
   }
 }

@@ -55,6 +55,7 @@ import 'package:clashmi/screens/widgets/text_field.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:clashmi_vpn_service/vpn_service.dart';
@@ -70,35 +71,27 @@ class GroupHelper {
     if (!versionCheck.newVersion) {
       return;
     }
-    final remoteConfig = RemoteConfigManager.getConfig();
+    if (defaultTargetPlatform == TargetPlatform.android ||
+        (AutoUpdateManager.isSupport() &&
+            await AutoUpdateManager.checkReplace() != null)) {
+      if (!context.mounted) return;
+      unawaited(AutoUpdateManager.download());
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          settings: VersionUpdateScreen.routeSettings(),
+          builder: (context) => VersionUpdateScreen(
+            updates: AutoUpdateManager.updates,
+            retry: AutoUpdateManager.retry,
+          ),
+        ),
+      );
+      return;
+    }
     final url = versionCheck.url.isNotEmpty
         ? versionCheck.url
-        : remoteConfig.download;
-    if (AutoUpdateManager.isSupport()) {
-      String? installerNew = await AutoUpdateManager.checkReplace();
-      if (!context.mounted) {
-        return;
-      }
-      if (installerNew != null) {
-        await Navigator.push(
-          context,
-          MaterialPageRoute(
-            settings: VersionUpdateScreen.routeSettings(),
-            builder: (context) => const VersionUpdateScreen(),
-          ),
-        );
-      } else {
-        Log.i(
-          "GroupHelper.newVersionUpdate installer cache missing, open url=$url version=${versionCheck.version}",
-        );
-        await UrlLauncherUtils.loadUrl(
-          url,
-          mode: LaunchMode.externalApplication,
-        );
-      }
-    } else {
-      await UrlLauncherUtils.loadUrl(url, mode: LaunchMode.externalApplication);
-    }
+        : RemoteConfigManager.getConfig().download;
+    await UrlLauncherUtils.loadUrl(url, mode: LaunchMode.externalApplication);
   }
 
   static Future<void> showBackupAndSync(BuildContext context) async {

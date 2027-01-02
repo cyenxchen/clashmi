@@ -158,6 +158,10 @@ class _Translations$VersionUpdateScreen$ru implements Translations$VersionUpdate
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get downloading => 'Загрузка…';
+	@override String get verifying => 'Проверка обновления…';
+	@override String get downloadFailed => 'Не удалось скачать или проверить обновление.';
+	@override String get retry => 'Повторить';
 	@override String versionReady({required Object p}) => 'Новая версия [${p}] доступна';
 	@override String get update => 'Перезапустить';
 	@override String get cancel => 'Не сейчас';
@@ -658,6 +662,10 @@ extension on TranslationsRu {
 			'NetCheckScreen.empty' => '<пусто>',
 			'NetCheckScreen.httpStatus' => ({required Object p}) => 'Статус HTTP: ${p}',
 			'NetCheckScreen.os' => ({required Object p}) => 'ОС: ${p}',
+			'VersionUpdateScreen.downloading' => 'Загрузка…',
+			'VersionUpdateScreen.verifying' => 'Проверка обновления…',
+			'VersionUpdateScreen.downloadFailed' => 'Не удалось скачать или проверить обновление.',
+			'VersionUpdateScreen.retry' => 'Повторить',
 			'VersionUpdateScreen.versionReady' => ({required Object p}) => 'Новая версия [${p}] доступна',
 			'VersionUpdateScreen.update' => 'Перезапустить',
 			'VersionUpdateScreen.cancel' => 'Не сейчас',

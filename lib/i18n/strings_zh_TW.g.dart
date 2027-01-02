@@ -158,6 +158,10 @@ class Translations$VersionUpdateScreen$zh_TW implements Translations$VersionUpda
 	final TranslationsZhTw _root; // ignore: unused_field
 
 	// Translations
+	@override String get downloading => '正在下載…';
+	@override String get verifying => '正在驗證安裝檔…';
+	@override String get downloadFailed => '下載或驗證失敗，請重試。';
+	@override String get retry => '重試';
 	@override String versionReady({required Object p}) => '新版本[${p}]已就緒';
 	@override String get update => '重啟更新';
 	@override String get cancel => '暫不更新';
@@ -658,6 +662,10 @@ extension on TranslationsZhTw {
 			'NetCheckScreen.empty' => '<空>',
 			'NetCheckScreen.httpStatus' => ({required Object p}) => 'HTTP 狀態: ${p}',
 			'NetCheckScreen.os' => ({required Object p}) => '系統: ${p}',
+			'VersionUpdateScreen.downloading' => '正在下載…',
+			'VersionUpdateScreen.verifying' => '正在驗證安裝檔…',
+			'VersionUpdateScreen.downloadFailed' => '下載或驗證失敗，請重試。',
+			'VersionUpdateScreen.retry' => '重試',
 			'VersionUpdateScreen.versionReady' => ({required Object p}) => '新版本[${p}]已就緒',
 			'VersionUpdateScreen.update' => '重啟更新',
 			'VersionUpdateScreen.cancel' => '暫不更新',

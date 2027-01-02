@@ -158,6 +158,10 @@ class _Translations$VersionUpdateScreen$fa implements Translations$VersionUpdate
 	final TranslationsFa _root; // ignore: unused_field
 
 	// Translations
+	@override String get downloading => 'در حال دانلود…';
+	@override String get verifying => 'در حال بررسی به‌روزرسانی…';
+	@override String get downloadFailed => 'دانلود یا تأیید به‌روزرسانی انجام نشد.';
+	@override String get retry => 'تلاش دوباره';
 	@override String versionReady({required Object p}) => 'نسخه جدید [${p}] آماده است';
 	@override String get update => 'راه‌اندازی مجدد برای به‌روزرسانی';
 	@override String get cancel => 'الان‌ نه';
@@ -658,6 +662,10 @@ extension on TranslationsFa {
 			'NetCheckScreen.empty' => '<خالی>',
 			'NetCheckScreen.httpStatus' => ({required Object p}) => 'وضعیت HTTP: ${p}',
 			'NetCheckScreen.os' => ({required Object p}) => 'سیستم‌عامل: ${p}',
+			'VersionUpdateScreen.downloading' => 'در حال دانلود…',
+			'VersionUpdateScreen.verifying' => 'در حال بررسی به‌روزرسانی…',
+			'VersionUpdateScreen.downloadFailed' => 'دانلود یا تأیید به‌روزرسانی انجام نشد.',
+			'VersionUpdateScreen.retry' => 'تلاش دوباره',
 			'VersionUpdateScreen.versionReady' => ({required Object p}) => 'نسخه جدید [${p}] آماده است',
 			'VersionUpdateScreen.update' => 'راه‌اندازی مجدد برای به‌روزرسانی',
 			'VersionUpdateScreen.cancel' => 'الان‌ نه',

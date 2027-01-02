@@ -43,6 +43,10 @@
         "os": "系統: $p"
     },
     "VersionUpdateScreen": {
+        "downloading": "正在下載…",
+        "verifying": "正在驗證安裝檔…",
+        "downloadFailed": "下載或驗證失敗，請重試。",
+        "retry": "重試",
         "versionReady": "新版本[$p]已就緒",
         "update": "重啟更新",
         "cancel": "暫不更新",

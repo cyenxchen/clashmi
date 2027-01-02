@@ -24,6 +24,10 @@
         "agreeAndContinue": "Accept & Continue"
     },
     "VersionUpdateScreen": {
+        "downloading": "Downloading…",
+        "verifying": "Verifying update…",
+        "downloadFailed": "Couldn’t download or verify the update.",
+        "retry": "Retry",
         "versionReady": "The new version[$p] is ready",
         "update": "Restart To Update",
         "cancel": "Not Now",

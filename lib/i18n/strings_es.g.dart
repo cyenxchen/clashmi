@@ -132,6 +132,10 @@ class _Translations$VersionUpdateScreen$es implements Translations$VersionUpdate
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
+	@override String get downloading => 'Descargando…';
+	@override String get verifying => 'Verificando la actualización…';
+	@override String get downloadFailed => 'No se pudo descargar o verificar la actualización.';
+	@override String get retry => 'Reintentar';
 	@override String versionReady({required Object p}) => 'La nueva versión [${p}] está lista';
 	@override String get update => 'Reiniciar para Actualizar';
 	@override String get cancel => 'Ahora no';
@@ -641,6 +645,10 @@ extension on TranslationsEs {
 			'PerAppAndroidScreen.whiteListModeTip' => 'Cuando está habilitado: solo las aplicaciones marcadas pasan por el proxy; cuando no está habilitado: solo las aplicaciones no marcadas pasan por el proxy',
 			'UserAgreementScreen.privacyFirst' => 'Su Privacidad es lo Primero',
 			'UserAgreementScreen.agreeAndContinue' => 'Aceptar y Continuar',
+			'VersionUpdateScreen.downloading' => 'Descargando…',
+			'VersionUpdateScreen.verifying' => 'Verificando la actualización…',
+			'VersionUpdateScreen.downloadFailed' => 'No se pudo descargar o verificar la actualización.',
+			'VersionUpdateScreen.retry' => 'Reintentar',
 			'VersionUpdateScreen.versionReady' => ({required Object p}) => 'La nueva versión [${p}] está lista',
 			'VersionUpdateScreen.update' => 'Reiniciar para Actualizar',
 			'VersionUpdateScreen.cancel' => 'Ahora no',

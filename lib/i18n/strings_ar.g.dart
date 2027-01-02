@@ -158,6 +158,10 @@ class _Translations$VersionUpdateScreen$ar implements Translations$VersionUpdate
 	final TranslationsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get downloading => 'جارٍ التنزيل…';
+	@override String get verifying => 'جارٍ التحقق من التحديث…';
+	@override String get downloadFailed => 'تعذر تنزيل التحديث أو التحقق منه.';
+	@override String get retry => 'إعادة المحاولة';
 	@override String versionReady({required Object p}) => 'الإصدار الجديد [${p}] جاهز';
 	@override String get update => 'أعد التشغيل للتحديث';
 	@override String get cancel => 'ليس الآن';
@@ -658,6 +662,10 @@ extension on TranslationsAr {
 			'NetCheckScreen.empty' => '<فارغ>',
 			'NetCheckScreen.httpStatus' => ({required Object p}) => 'حالة HTTP: ${p}',
 			'NetCheckScreen.os' => ({required Object p}) => 'نظام التشغيل: ${p}',
+			'VersionUpdateScreen.downloading' => 'جارٍ التنزيل…',
+			'VersionUpdateScreen.verifying' => 'جارٍ التحقق من التحديث…',
+			'VersionUpdateScreen.downloadFailed' => 'تعذر تنزيل التحديث أو التحقق منه.',
+			'VersionUpdateScreen.retry' => 'إعادة المحاولة',
 			'VersionUpdateScreen.versionReady' => ({required Object p}) => 'الإصدار الجديد [${p}] جاهز',
 			'VersionUpdateScreen.update' => 'أعد التشغيل للتحديث',
 			'VersionUpdateScreen.cancel' => 'ليس الآن',

@@ -158,6 +158,10 @@ class _Translations$VersionUpdateScreen$ko implements Translations$VersionUpdate
 	final TranslationsKo _root; // ignore: unused_field
 
 	// Translations
+	@override String get downloading => '다운로드 중…';
+	@override String get verifying => '업데이트 확인 중…';
+	@override String get downloadFailed => '다운로드 또는 검증에 실패했습니다.';
+	@override String get retry => '다시 시도';
 	@override String versionReady({required Object p}) => '새 버전 [${p}]이 준비되었습니다';
 	@override String get update => '업데이트를 위해 재시작';
 	@override String get cancel => '나중에';
@@ -658,6 +662,10 @@ extension on TranslationsKo {
 			'NetCheckScreen.empty' => '<비어 있음>',
 			'NetCheckScreen.httpStatus' => ({required Object p}) => 'HTTP 상태: ${p}',
 			'NetCheckScreen.os' => ({required Object p}) => 'OS: ${p}',
+			'VersionUpdateScreen.downloading' => '다운로드 중…',
+			'VersionUpdateScreen.verifying' => '업데이트 확인 중…',
+			'VersionUpdateScreen.downloadFailed' => '다운로드 또는 검증에 실패했습니다.',
+			'VersionUpdateScreen.retry' => '다시 시도',
 			'VersionUpdateScreen.versionReady' => ({required Object p}) => '새 버전 [${p}]이 준비되었습니다',
 			'VersionUpdateScreen.update' => '업데이트를 위해 재시작',
 			'VersionUpdateScreen.cancel' => '나중에',

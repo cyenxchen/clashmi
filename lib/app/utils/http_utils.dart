@@ -16,6 +16,20 @@ import 'package:tuple/tuple.dart';
 
 typedef DecodeCallback = String Function(String);
 
+class DownloadTransfer {
+  DownloadTransfer(this.onProgress);
+
+  final void Function(int received, int? total) onProgress;
+  HttpClient? _client;
+  bool _cancelled = false;
+  bool get cancelled => _cancelled;
+
+  void cancel() {
+    _cancelled = true;
+    _client?.close(force: true);
+  }
+}
+
 abstract final class HttpUtils {
   static const String kStatusError = "http statusCode:";
   static bool isStatusError(ReturnResultError error) {
@@ -121,10 +135,15 @@ abstract final class HttpUtils {
     int? proxyPort,
     String? userAgent,
     bool xhwid,
-    Duration? timeout,
-  ) async {
+    Duration? timeout, {
+    DownloadTransfer? transfer,
+  }) async {
+    if (transfer?.cancelled == true) {
+      return ReturnResult(error: ReturnResultError("cancelled"));
+    }
     timeout ??= const Duration(seconds: 60);
     var client = HttpClient();
+    transfer?._client = client;
     client.badCertificateCallback = _certificateCheck;
     client.userAgent = userAgent == null || userAgent.isEmpty
         ? await getUserAgent()
@@ -143,10 +162,12 @@ abstract final class HttpUtils {
         hwidHeaders.forEach((key, value) => request.headers.set(key, value));
       }
       //request.cookies.add(Cookie("expire_in", "1689576560"));
-      HttpClientResponse? response = await Future.any([
-        waitResponseDone(request, path),
-        waitResponseTimeout(request, timeout),
-      ]);
+      HttpClientResponse? response = transfer != null
+          ? await _downloadWithProgress(request, path, timeout, transfer)
+          : await Future.any([
+              waitResponseDone(request, path),
+              waitResponseTimeout(request, timeout),
+            ]);
 
       if (response == null) {
         return ReturnResult(
@@ -167,8 +188,44 @@ abstract final class HttpUtils {
         error: ReturnResultError("http exception: ${err.toString()}"),
       );
     } finally {
+      transfer?._client = null;
       client.close(force: true);
     }
+  }
+
+  static Future<HttpClientResponse> _downloadWithProgress(
+    HttpClientRequest request,
+    String path,
+    Duration timeout,
+    DownloadTransfer transfer,
+  ) async {
+    final response = await request.close().timeout(timeout);
+    if (response.statusCode != HttpStatus.ok) return response;
+
+    final total =
+        response.contentLength > 0 &&
+            response.compressionState !=
+                HttpClientResponseCompressionState.decompressed
+        ? response.contentLength
+        : null;
+    var received = 0;
+    transfer.onProgress(0, total);
+    final sink = File(path).openWrite();
+    try {
+      await sink.addStream(
+        response.timeout(timeout).map((chunk) {
+          received += chunk.length;
+          transfer.onProgress(received, total);
+          return chunk;
+        }),
+      );
+    } finally {
+      await sink.close();
+    }
+    if (total != null && received != total) {
+      throw const HttpException('Incomplete download');
+    }
+    return response;
   }
 
   static Future<ReturnResultError?> httpUpload(

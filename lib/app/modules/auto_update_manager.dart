@@ -6,12 +6,11 @@ import 'dart:io';
 
 import 'package:clashmi/app/local_services/vpn_service.dart';
 import 'package:clashmi/app/modules/setting_manager.dart';
+import 'package:clashmi/app/modules/update_download.dart';
 import 'package:clashmi/app/runtime/return_result.dart';
 import 'package:clashmi/app/utils/app_lifecycle_state_notify.dart';
 import 'package:clashmi/app/utils/app_utils.dart';
 import 'package:clashmi/app/utils/auto_update_utils.dart';
-import 'package:clashmi/app/utils/crypto_utils.dart';
-import 'package:clashmi/app/utils/download_utils.dart';
 import 'package:clashmi/app/utils/error_reporter_utils.dart';
 import 'package:clashmi/app/utils/file_utils.dart';
 import 'package:clashmi/app/utils/install_referrer_utils.dart';
@@ -20,6 +19,7 @@ import 'package:clashmi/app/utils/path_utils.dart';
 import 'package:clashmi/app/utils/platform_utils.dart';
 import 'package:clashmi/app/utils/version_compare_utils.dart';
 import 'package:clashmi_vpn_service/state.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as path;
 
 class AutoUpdateCheckVersion {
@@ -41,7 +41,7 @@ class AutoUpdateCheckVersion {
       return;
     }
     latestCheck = map["latest_check"] ?? "";
-    newVersion = map["new_version"] ?? "";
+    newVersion = map["new_version"] ?? false;
     version = map["version"] ?? "";
     url = map["url"] ?? "";
     sha256 = map["sha256"] ?? "";
@@ -56,7 +56,7 @@ class AutoUpdateCheckVersion {
   String getExtension() {
     String ext = "";
     final channelName = InstallReferrerUtils.getBuildChannelName();
-    if (Platform.isAndroid) {
+    if (defaultTargetPlatform == TargetPlatform.android) {
       ext = ".apk";
     } else if (Platform.isWindows) {
       ext = ".exe";
@@ -74,13 +74,24 @@ class AutoUpdateCheckVersion {
     return ext;
   }
 
-  Future<String> getDownloadPath() async {
-    String ext = getExtension();
-    if (ext.isEmpty) {
-      return "";
+  UpdateTarget? get target {
+    final extension = getExtension();
+    if (extension.isEmpty || !RegExp(r'^\d+(?:\.\d+)*$').hasMatch(version)) {
+      return null;
     }
-    final newPath = path.join(await PathUtils.cacheDir(), version);
-    return "$newPath$ext";
+    return (
+      version: version,
+      url: url,
+      sha256: sha256.trim().toLowerCase(),
+      extension: extension,
+    );
+  }
+
+  Future<String> getDownloadPath() async {
+    final snapshot = target;
+    return snapshot == null
+        ? ''
+        : path.join(await PathUtils.cacheDir(), snapshot.fileName);
   }
 
   void clear() {
@@ -95,8 +106,16 @@ class AutoUpdateCheckVersion {
 class AutoUpdateManager {
   static final List<void Function()> onEventCheck = [];
   static Timer? _timerChecker;
-  static bool _checking = false;
-  static bool _downloading = false;
+  static Future<void>? _checking;
+  static int _generation = 0;
+  static Timer? _nextCheck;
+  static final updates = UpdateDownload(
+    prepare: _sanitizeMacOSInstaller,
+    onNotFound: () {
+      _versionCheck.latestCheck = '';
+      save();
+    },
+  );
   static Duration _duration = const Duration(hours: 3);
   static DateTime? _lastCheck;
   static final AutoUpdateCheckVersion _versionCheck = AutoUpdateCheckVersion();
@@ -116,8 +135,9 @@ class AutoUpdateManager {
     await load();
     String version = AppUtils.getBuildinVersion();
 
-    if (VersionCompareUtils.compareVersion(version, _versionCheck.version) >=
-        0) {
+    if (_versionCheck.target == null ||
+        VersionCompareUtils.compareVersion(version, _versionCheck.version) >=
+            0) {
       if (_versionCheck.version.isNotEmpty) {
         if (isSupport()) {
           String downloadPath = await _versionCheck.getDownloadPath();
@@ -160,12 +180,21 @@ class AutoUpdateManager {
   }
 
   static Future<void> uninit() async {
+    _generation++;
+    _checking = null;
+    updates.clear();
+    _nextCheck?.cancel();
     _timerChecker?.cancel();
     _timerChecker = null;
   }
 
   static void updateChannelChanged() {
+    _generation++;
+    _checking = null;
     _versionCheck.clear();
+    updates.clear();
+    save();
+    _notify();
     _check();
   }
 
@@ -203,117 +232,52 @@ class AutoUpdateManager {
     }
   }
 
-  static Future<String?> checkReplace() async {
-    if (!isSupport()) {
-      return null;
+  static void _notify() {
+    for (final callback in onEventCheck) {
+      callback();
     }
-    if (_versionCheck.version.isEmpty) {
-      return null;
-    }
-    String version = AppUtils.getBuildinVersion();
-    String downloadPath = await _versionCheck.getDownloadPath();
-    if (downloadPath.isEmpty) {
-      return null;
-    }
-    if (VersionCompareUtils.compareVersion(version, _versionCheck.version) <
-        0) {
-      var file = File(downloadPath);
-      bool exist = await file.exists();
-      if (exist) {
-        await _sanitizeMacOSInstaller(downloadPath);
-        return downloadPath;
-      }
-    }
-
-    return null;
   }
 
-  static Future<void> download() async {
-    if (!SettingManager.getConfig().autoDownloadUpdatePkg) {
-      return;
+  static UpdateTarget? get currentTarget {
+    final target = _versionCheck.target;
+    if (!_versionCheck.newVersion ||
+        target == null ||
+        VersionCompareUtils.compareVersion(
+              AppUtils.getBuildinVersion(),
+              target.version,
+            ) >=
+            0) {
+      return null;
     }
-    if (!isSupport()) {
-      return;
-    }
+    return target;
+  }
 
-    if (_versionCheck.version.isEmpty || _versionCheck.url.isEmpty) {
+  static Future<String?> checkReplace() async {
+    final target = currentTarget;
+    if (target == null) return null;
+    if (updates.value.target != target) {
+      await updates.ensure(target, allowDownload: false);
+    }
+    return updates.installer(target);
+  }
+
+  static Future<void> download({bool manual = false}) async {
+    final target = currentTarget;
+    if (target == null) {
+      updates.clear();
       return;
     }
-    if (_downloading) {
-      return;
-    }
+    await updates.ensure(
+      target,
+      allowDownload: manual || SettingManager.getConfig().autoDownloadUpdatePkg,
+      manual: manual,
+    );
+  }
 
-    String version = AppUtils.getBuildinVersion();
-    if (VersionCompareUtils.compareVersion(version, _versionCheck.version) <
-        0) {
-      String downloadPath = await _versionCheck.getDownloadPath();
-      if (downloadPath.isEmpty) {
-        return;
-      }
-      if (await File(downloadPath).exists()) {
-        return;
-      }
-      String dir = await PathUtils.cacheDir();
-      final ext = _versionCheck.getExtension();
-      if (ext.isEmpty) {
-        return;
-      }
-      var files = FileUtils.recursionFile(dir, extensionFilter: {ext});
-      for (var file in files) {
-        await FileUtils.deletePath(file);
-      }
-      Uri? uri = Uri.tryParse(_versionCheck.url);
-      if (uri == null) {
-        Log.w(
-          "AutoUpdateManager.download invalid update url=${_versionCheck.url}",
-        );
-        return;
-      }
-      if (_downloading) {
-        return;
-      }
-      _downloading = true;
-      Log.i(
-        "AutoUpdateManager.download start version=${_versionCheck.version} url=${_versionCheck.url} path=$downloadPath",
-      );
-      try {
-        final result = await DownloadUtils.download(uri, downloadPath);
-        if (result.error != null) {
-          Log.w(
-            "AutoUpdateManager.download failed version=${_versionCheck.version} error=${result.error!.message}",
-          );
-          if (result.error!.message.contains("404")) {
-            _versionCheck.newVersion = false;
-            _versionCheck.version = "";
-            _versionCheck.url = "";
-            _versionCheck.sha256 = "";
-
-            save();
-          }
-        } else {
-          Log.i(
-            "AutoUpdateManager.download finished version=${_versionCheck.version} path=$downloadPath",
-          );
-        }
-        if (_versionCheck.sha256.isNotEmpty) {
-          final hash = await CryptoUtils.getFileSha256(downloadPath);
-          if (hash != null && _versionCheck.sha256 != hash) {
-            Log.w(
-              "AutoUpdateManager.download sha256 mismatch version=${_versionCheck.version} expected=${_versionCheck.sha256} actual=$hash",
-            );
-            await FileUtils.deletePath(downloadPath);
-          }
-        }
-        await _sanitizeMacOSInstaller(downloadPath);
-      } finally {
-        _downloading = false;
-      }
-      Future.delayed(const Duration(milliseconds: 300), () async {
-        for (var callback in onEventCheck) {
-          callback();
-        }
-      });
-    }
+  static Future<void> retry() async {
+    final generation = _generation;
+    if (updates.value.notFound) await _check(force: true);
+    if (generation == _generation) await download(manual: true);
   }
 
   static Future<void> _sanitizeMacOSInstaller(String downloadPath) async {
@@ -355,35 +319,38 @@ class AutoUpdateManager {
     }
   }
 
-  static Future<void> _check() async {
-    if (_checking) {
-      return;
+  static Future<void> _check({bool force = false}) {
+    final checking = _checking;
+    if (checking != null) return checking;
+    final last = DateTime.tryParse(_versionCheck.latestCheck);
+    if (!force && last != null && DateTime.now().difference(last) < _duration) {
+      unawaited(download());
+      return Future.value();
     }
+    final generation = _generation;
+    return _checking = _refresh(generation).whenComplete(() {
+      if (generation != _generation) return;
+      _checking = null;
+      _nextCheck?.cancel();
+      _nextCheck = Timer(_duration, _check);
+    });
+  }
 
-    var last = DateTime.tryParse(_versionCheck.latestCheck);
-    DateTime now = DateTime.now();
-    if (last != null) {
-      Duration dur = now.difference(last);
-      if (dur.inSeconds < _duration.inSeconds) {
-        await download();
-        return;
-      }
-    }
+  static Future<void> _refresh(int generation) async {
     var autoUpdateChannel = SettingManager.getConfig().autoUpdateChannel;
     if (!updateChannels().contains(autoUpdateChannel)) {
       autoUpdateChannel = "stable";
     }
-    _versionCheck.latestCheck = now.toString();
-    _checking = true;
     try {
       bool body =
           _lastCheck == null ||
           DateTime.now().difference(_lastCheck!).inHours > 12;
       ReturnResult<List<AutoupdateItem>> items =
           await AutoupdateUtils.getAutoupdate(body);
+      if (generation != _generation) return;
       _lastCheck = DateTime.now();
       if (items.error != null) {
-        _checking = false;
+        _versionCheck.latestCheck = DateTime.now().toString();
         _duration = const Duration(minutes: 10);
         save();
         return;
@@ -393,7 +360,9 @@ class AutoUpdateManager {
         final abis = VPNService.getABIs();
 
         String channel = await InstallReferrerUtils.getString();
+        if (generation != _generation) return;
         String version = AppUtils.getBuildinVersion();
+        _versionCheck.latestCheck = DateTime.now().toString();
 
         _versionCheck.newVersion = false;
         _versionCheck.version = "";
@@ -407,7 +376,8 @@ class AutoUpdateManager {
           if (!item.updateChannel.contains(autoUpdateChannel)) {
             continue;
           }
-          if (item.version.isEmpty || item.url.isEmpty) {
+          if (!RegExp(r'^\d+(?:\.\d+)*$').hasMatch(item.version) ||
+              item.url.isEmpty) {
             continue;
           }
           if (abis.isNotEmpty && item.abis.isNotEmpty) {
@@ -438,21 +408,12 @@ class AutoUpdateManager {
           }
         }
 
-        Future.delayed(const Duration(milliseconds: 300), () async {
-          for (var callback in onEventCheck) {
-            callback();
-          }
-        });
         save();
-        await download();
+        unawaited(download());
+        _notify();
       }
     } catch (err, _) {
       Log.w("AutoUpdateManager._check exception ${err.toString()}");
     }
-
-    _checking = false;
-    Future.delayed(_duration, () async {
-      _check();
-    });
   }
 }

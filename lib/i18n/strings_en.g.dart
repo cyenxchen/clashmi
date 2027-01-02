@@ -179,6 +179,18 @@ class Translations$VersionUpdateScreen$en {
 
 	// Translations
 
+	/// en: 'Downloading…'
+	String get downloading => 'Downloading…';
+
+	/// en: 'Verifying update…'
+	String get verifying => 'Verifying update…';
+
+	/// en: 'Couldn’t download or verify the update.'
+	String get downloadFailed => 'Couldn’t download or verify the update.';
+
+	/// en: 'Retry'
+	String get retry => 'Retry';
+
 	/// en: 'The new version[$p] is ready'
 	String versionReady({required Object p}) => 'The new version[${p}] is ready';
 
@@ -1417,6 +1429,10 @@ extension on Translations {
 			'PerAppAndroidScreen.whiteListModeTip' => 'When enabled: only the apps that have been checked are proxied; when not enabled: only the apps that are not checked are proxied',
 			'UserAgreementScreen.privacyFirst' => 'Your Privacy Comes First',
 			'UserAgreementScreen.agreeAndContinue' => 'Accept & Continue',
+			'VersionUpdateScreen.downloading' => 'Downloading…',
+			'VersionUpdateScreen.verifying' => 'Verifying update…',
+			'VersionUpdateScreen.downloadFailed' => 'Couldn’t download or verify the update.',
+			'VersionUpdateScreen.retry' => 'Retry',
 			'VersionUpdateScreen.versionReady' => ({required Object p}) => 'The new version[${p}] is ready',
 			'VersionUpdateScreen.update' => 'Restart To Update',
 			'VersionUpdateScreen.cancel' => 'Not Now',

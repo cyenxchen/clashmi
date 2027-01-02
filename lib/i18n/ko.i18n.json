@@ -43,6 +43,10 @@
         "os": "OS: $p"
     },
     "VersionUpdateScreen": {
+        "downloading": "다운로드 중…",
+        "verifying": "업데이트 확인 중…",
+        "downloadFailed": "다운로드 또는 검증에 실패했습니다.",
+        "retry": "다시 시도",
         "versionReady": "새 버전 [$p]이 준비되었습니다",
         "update": "업데이트를 위해 재시작",
         "cancel": "나중에",

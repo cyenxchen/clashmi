@@ -43,6 +43,10 @@
         "os": "ОС: $p"
     },
     "VersionUpdateScreen": {
+        "downloading": "Загрузка…",
+        "verifying": "Проверка обновления…",
+        "downloadFailed": "Не удалось скачать или проверить обновление.",
+        "retry": "Повторить",
         "versionReady": "Новая версия [$p] доступна",
         "update": "Перезапустить",
         "cancel": "Не сейчас",
