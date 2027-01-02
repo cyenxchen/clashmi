@@ -43,6 +43,10 @@
         "os": "ОС: $p"
     },
     "VersionUpdateScreen": {
+        "browserDownload": "Скачать в браузере",
+        "openReleases": "Открыть релизы на GitHub",
+        "parallelDownloadHint": "Загрузка в приложении продолжится. Повторное скачивание может увеличить расход трафика.",
+        "openLinkFailed": "Не удалось открыть ссылку",
         "interrupted": "Загрузка прервана",
         "resumeDownload": "Продолжить загрузку",
         "downloading": "Загрузка…",

@@ -158,6 +158,10 @@ class _Translations$VersionUpdateScreen$ja implements Translations$VersionUpdate
 	final TranslationsJa _root; // ignore: unused_field
 
 	// Translations
+	@override String get browserDownload => 'ブラウザでダウンロード';
+	@override String get openReleases => 'GitHub のリリースを開く';
+	@override String get parallelDownloadHint => 'アプリ内のダウンロードは続くため、再度ダウンロードすると通信量が増える場合があります。';
+	@override String get openLinkFailed => 'リンクを開けませんでした';
 	@override String get interrupted => 'ダウンロードが中断されました';
 	@override String get resumeDownload => 'ダウンロードを再開';
 	@override String get downloading => 'ダウンロード中…';
@@ -664,6 +668,10 @@ extension on TranslationsJa {
 			'NetCheckScreen.empty' => '<空>',
 			'NetCheckScreen.httpStatus' => ({required Object p}) => 'HTTP ステータス: ${p}',
 			'NetCheckScreen.os' => ({required Object p}) => 'OS: ${p}',
+			'VersionUpdateScreen.browserDownload' => 'ブラウザでダウンロード',
+			'VersionUpdateScreen.openReleases' => 'GitHub のリリースを開く',
+			'VersionUpdateScreen.parallelDownloadHint' => 'アプリ内のダウンロードは続くため、再度ダウンロードすると通信量が増える場合があります。',
+			'VersionUpdateScreen.openLinkFailed' => 'リンクを開けませんでした',
 			'VersionUpdateScreen.interrupted' => 'ダウンロードが中断されました',
 			'VersionUpdateScreen.resumeDownload' => 'ダウンロードを再開',
 			'VersionUpdateScreen.downloading' => 'ダウンロード中…',

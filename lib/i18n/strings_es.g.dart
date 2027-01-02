@@ -132,6 +132,10 @@ class _Translations$VersionUpdateScreen$es implements Translations$VersionUpdate
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
+	@override String get browserDownload => 'Descargar en el navegador';
+	@override String get openReleases => 'Ver versiones en GitHub';
+	@override String get parallelDownloadHint => 'La descarga en la aplicación continuará. Otra descarga puede consumir más datos.';
+	@override String get openLinkFailed => 'No se pudo abrir el enlace';
 	@override String get interrupted => 'Descarga interrumpida';
 	@override String get resumeDownload => 'Reanudar descarga';
 	@override String get downloading => 'Descargando…';
@@ -647,6 +651,10 @@ extension on TranslationsEs {
 			'PerAppAndroidScreen.whiteListModeTip' => 'Cuando está habilitado: solo las aplicaciones marcadas pasan por el proxy; cuando no está habilitado: solo las aplicaciones no marcadas pasan por el proxy',
 			'UserAgreementScreen.privacyFirst' => 'Su Privacidad es lo Primero',
 			'UserAgreementScreen.agreeAndContinue' => 'Aceptar y Continuar',
+			'VersionUpdateScreen.browserDownload' => 'Descargar en el navegador',
+			'VersionUpdateScreen.openReleases' => 'Ver versiones en GitHub',
+			'VersionUpdateScreen.parallelDownloadHint' => 'La descarga en la aplicación continuará. Otra descarga puede consumir más datos.',
+			'VersionUpdateScreen.openLinkFailed' => 'No se pudo abrir el enlace',
 			'VersionUpdateScreen.interrupted' => 'Descarga interrumpida',
 			'VersionUpdateScreen.resumeDownload' => 'Reanudar descarga',
 			'VersionUpdateScreen.downloading' => 'Descargando…',

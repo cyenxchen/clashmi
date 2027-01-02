@@ -43,6 +43,10 @@
         "os": "系统: $p"
     },
     "VersionUpdateScreen": {
+        "browserDownload": "在浏览器中下载",
+        "openReleases": "打开 GitHub 发布页",
+        "parallelDownloadHint": "应用内下载会继续，重复下载可能额外消耗流量。",
+        "openLinkFailed": "无法打开链接",
         "interrupted": "下载已中断",
         "resumeDownload": "继续下载",
         "downloading": "正在下载…",

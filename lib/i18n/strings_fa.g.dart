@@ -158,6 +158,10 @@ class _Translations$VersionUpdateScreen$fa implements Translations$VersionUpdate
 	final TranslationsFa _root; // ignore: unused_field
 
 	// Translations
+	@override String get browserDownload => 'دانلود در مرورگر';
+	@override String get openReleases => 'مشاهدهٔ نسخه‌ها در GitHub';
+	@override String get parallelDownloadHint => 'دانلود در برنامه ادامه دارد. دانلود دوباره ممکن است حجم اینترنت بیشتری مصرف کند.';
+	@override String get openLinkFailed => 'پیوند باز نشد';
 	@override String get interrupted => 'دانلود قطع شد';
 	@override String get resumeDownload => 'ادامهٔ دانلود';
 	@override String get downloading => 'در حال دانلود…';
@@ -664,6 +668,10 @@ extension on TranslationsFa {
 			'NetCheckScreen.empty' => '<خالی>',
 			'NetCheckScreen.httpStatus' => ({required Object p}) => 'وضعیت HTTP: ${p}',
 			'NetCheckScreen.os' => ({required Object p}) => 'سیستم‌عامل: ${p}',
+			'VersionUpdateScreen.browserDownload' => 'دانلود در مرورگر',
+			'VersionUpdateScreen.openReleases' => 'مشاهدهٔ نسخه‌ها در GitHub',
+			'VersionUpdateScreen.parallelDownloadHint' => 'دانلود در برنامه ادامه دارد. دانلود دوباره ممکن است حجم اینترنت بیشتری مصرف کند.',
+			'VersionUpdateScreen.openLinkFailed' => 'پیوند باز نشد',
 			'VersionUpdateScreen.interrupted' => 'دانلود قطع شد',
 			'VersionUpdateScreen.resumeDownload' => 'ادامهٔ دانلود',
 			'VersionUpdateScreen.downloading' => 'در حال دانلود…',

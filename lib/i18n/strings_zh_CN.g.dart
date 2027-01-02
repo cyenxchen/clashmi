@@ -158,6 +158,10 @@ class Translations$VersionUpdateScreen$zh_CN implements Translations$VersionUpda
 	final TranslationsZhCn _root; // ignore: unused_field
 
 	// Translations
+	@override String get browserDownload => '在浏览器中下载';
+	@override String get openReleases => '打开 GitHub 发布页';
+	@override String get parallelDownloadHint => '应用内下载会继续，重复下载可能额外消耗流量。';
+	@override String get openLinkFailed => '无法打开链接';
 	@override String get interrupted => '下载已中断';
 	@override String get resumeDownload => '继续下载';
 	@override String get downloading => '正在下载…';
@@ -664,6 +668,10 @@ extension on TranslationsZhCn {
 			'NetCheckScreen.empty' => '<空>',
 			'NetCheckScreen.httpStatus' => ({required Object p}) => 'HTTP 状态: ${p}',
 			'NetCheckScreen.os' => ({required Object p}) => '系统: ${p}',
+			'VersionUpdateScreen.browserDownload' => '在浏览器中下载',
+			'VersionUpdateScreen.openReleases' => '打开 GitHub 发布页',
+			'VersionUpdateScreen.parallelDownloadHint' => '应用内下载会继续，重复下载可能额外消耗流量。',
+			'VersionUpdateScreen.openLinkFailed' => '无法打开链接',
 			'VersionUpdateScreen.interrupted' => '下载已中断',
 			'VersionUpdateScreen.resumeDownload' => '继续下载',
 			'VersionUpdateScreen.downloading' => '正在下载…',

@@ -43,6 +43,10 @@
         "os": "OS: $p"
     },
     "VersionUpdateScreen": {
+        "browserDownload": "ブラウザでダウンロード",
+        "openReleases": "GitHub のリリースを開く",
+        "parallelDownloadHint": "アプリ内のダウンロードは続くため、再度ダウンロードすると通信量が増える場合があります。",
+        "openLinkFailed": "リンクを開けませんでした",
         "interrupted": "ダウンロードが中断されました",
         "resumeDownload": "ダウンロードを再開",
         "downloading": "ダウンロード中…",

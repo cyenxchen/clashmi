@@ -158,6 +158,10 @@ class Translations$VersionUpdateScreen$zh_TW implements Translations$VersionUpda
 	final TranslationsZhTw _root; // ignore: unused_field
 
 	// Translations
+	@override String get browserDownload => '在瀏覽器中下載';
+	@override String get openReleases => '開啟 GitHub 發布頁面';
+	@override String get parallelDownloadHint => '應用程式內的下載會繼續，重複下載可能耗用額外流量。';
+	@override String get openLinkFailed => '無法開啟連結';
 	@override String get interrupted => '下載已中斷';
 	@override String get resumeDownload => '繼續下載';
 	@override String get downloading => '正在下載…';
@@ -664,6 +668,10 @@ extension on TranslationsZhTw {
 			'NetCheckScreen.empty' => '<空>',
 			'NetCheckScreen.httpStatus' => ({required Object p}) => 'HTTP 狀態: ${p}',
 			'NetCheckScreen.os' => ({required Object p}) => '系統: ${p}',
+			'VersionUpdateScreen.browserDownload' => '在瀏覽器中下載',
+			'VersionUpdateScreen.openReleases' => '開啟 GitHub 發布頁面',
+			'VersionUpdateScreen.parallelDownloadHint' => '應用程式內的下載會繼續，重複下載可能耗用額外流量。',
+			'VersionUpdateScreen.openLinkFailed' => '無法開啟連結',
 			'VersionUpdateScreen.interrupted' => '下載已中斷',
 			'VersionUpdateScreen.resumeDownload' => '繼續下載',
 			'VersionUpdateScreen.downloading' => '正在下載…',

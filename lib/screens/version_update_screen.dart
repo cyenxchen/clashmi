@@ -5,9 +5,11 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:clashmi/app/local_services/vpn_service.dart';
+import 'package:clashmi/app/modules/remote_config.dart';
 import 'package:clashmi/app/modules/update_download.dart';
 import 'package:clashmi/app/utils/install_referrer_utils.dart';
 import 'package:clashmi/app/utils/log.dart';
+import 'package:clashmi/app/utils/url_launcher_utils.dart';
 import 'package:clashmi/i18n/strings.g.dart';
 import 'package:clashmi/screens/dialog_utils.dart';
 import 'package:clashmi/screens/theme_config.dart';
@@ -39,6 +41,7 @@ class _VersionUpdateScreenState
     extends LasyRenderingState<VersionUpdateScreen> {
   bool _installing = false;
   bool _retrying = false;
+  bool _openingBrowser = false;
   Timer? _reset;
   late final AppLifecycleListener _lifecycle;
 
@@ -71,6 +74,66 @@ class _VersionUpdateScreenState
       await widget.retry();
     } finally {
       _retrying = false;
+      if (mounted) setState(() {});
+    }
+  }
+
+  String? _apkLink(UpdateStatus status) {
+    if (status.notFound) return null;
+    final uri = Uri.tryParse(status.target?.url.trim() ?? '');
+    if (uri == null ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        !(uri.isScheme('https') || uri.isScheme('http'))) {
+      return null;
+    }
+    return uri.toString();
+  }
+
+  Future<void> _openBrowser(UpdateTarget target) async {
+    final current = widget.updates.value;
+    if (_openingBrowser || current.target != target) return;
+    final url = _apkLink(current) ?? RemoteConfig.kDefaultDownload;
+    _openingBrowser = true;
+    setState(() {});
+    try {
+      final error = await UrlLauncherUtils.loadUrl(
+        url,
+        mode: LaunchMode.externalApplication,
+      );
+      if (error == null || !mounted || widget.updates.value.target != target) {
+        return;
+      }
+      final strings = Translations.of(context);
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          scrollable: true,
+          title: Text(strings.VersionUpdateScreen.openLinkFailed),
+          content: SelectableText(url, textDirection: TextDirection.ltr),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(strings.meta.cancel),
+            ),
+            TextButton(
+              onPressed: () async {
+                try {
+                  await Clipboard.setData(ClipboardData(text: url));
+                  if (context.mounted) Navigator.pop(context);
+                } on PlatformException catch (error, stack) {
+                  if (context.mounted) {
+                    DialogUtils.showExceptionDialog(context, error, stack);
+                  }
+                }
+              },
+              child: Text(strings.meta.copyUrl),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      _openingBrowser = false;
       if (mounted) setState(() {});
     }
   }
@@ -176,6 +239,27 @@ class _VersionUpdateScreenState
                               : strings.meta.download,
                         ),
                       ),
+                    ],
+                    if (target.extension == '.apk') ...[
+                      const SizedBox(height: 16),
+                      TextButton.icon(
+                        icon: const Icon(Icons.open_in_new_outlined, size: 18),
+                        label: Text(
+                          _apkLink(status) == null
+                              ? labels.openReleases
+                              : labels.browserDownload,
+                          textAlign: TextAlign.center,
+                        ),
+                        onPressed: _openingBrowser
+                            ? null
+                            : () => _openBrowser(target),
+                      ),
+                      if (phase == UpdatePhase.downloading)
+                        Text(
+                          labels.parallelDownloadHint,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                     ],
                   ],
                 );

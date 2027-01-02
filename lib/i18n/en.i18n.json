@@ -24,6 +24,10 @@
         "agreeAndContinue": "Accept & Continue"
     },
     "VersionUpdateScreen": {
+        "browserDownload": "Download in browser",
+        "openReleases": "Open GitHub releases",
+        "parallelDownloadHint": "The in-app download will continue. Downloading again may use extra data.",
+        "openLinkFailed": "Couldn’t open the link",
         "interrupted": "Download interrupted",
         "resumeDownload": "Resume download",
         "downloading": "Downloading…",

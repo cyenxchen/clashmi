@@ -158,6 +158,10 @@ class _Translations$VersionUpdateScreen$ru implements Translations$VersionUpdate
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get browserDownload => 'Скачать в браузере';
+	@override String get openReleases => 'Открыть релизы на GitHub';
+	@override String get parallelDownloadHint => 'Загрузка в приложении продолжится. Повторное скачивание может увеличить расход трафика.';
+	@override String get openLinkFailed => 'Не удалось открыть ссылку';
 	@override String get interrupted => 'Загрузка прервана';
 	@override String get resumeDownload => 'Продолжить загрузку';
 	@override String get downloading => 'Загрузка…';
@@ -664,6 +668,10 @@ extension on TranslationsRu {
 			'NetCheckScreen.empty' => '<пусто>',
 			'NetCheckScreen.httpStatus' => ({required Object p}) => 'Статус HTTP: ${p}',
 			'NetCheckScreen.os' => ({required Object p}) => 'ОС: ${p}',
+			'VersionUpdateScreen.browserDownload' => 'Скачать в браузере',
+			'VersionUpdateScreen.openReleases' => 'Открыть релизы на GitHub',
+			'VersionUpdateScreen.parallelDownloadHint' => 'Загрузка в приложении продолжится. Повторное скачивание может увеличить расход трафика.',
+			'VersionUpdateScreen.openLinkFailed' => 'Не удалось открыть ссылку',
 			'VersionUpdateScreen.interrupted' => 'Загрузка прервана',
 			'VersionUpdateScreen.resumeDownload' => 'Продолжить загрузку',
 			'VersionUpdateScreen.downloading' => 'Загрузка…',

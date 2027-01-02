@@ -158,6 +158,10 @@ class _Translations$VersionUpdateScreen$ar implements Translations$VersionUpdate
 	final TranslationsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get browserDownload => 'تنزيل عبر المتصفح';
+	@override String get openReleases => 'فتح الإصدارات على GitHub';
+	@override String get parallelDownloadHint => 'سيستمر التنزيل داخل التطبيق. قد يستهلك التنزيل مرة أخرى بيانات إضافية.';
+	@override String get openLinkFailed => 'تعذّر فتح الرابط';
 	@override String get interrupted => 'توقف التنزيل';
 	@override String get resumeDownload => 'استئناف التنزيل';
 	@override String get downloading => 'جارٍ التنزيل…';
@@ -664,6 +668,10 @@ extension on TranslationsAr {
 			'NetCheckScreen.empty' => '<فارغ>',
 			'NetCheckScreen.httpStatus' => ({required Object p}) => 'حالة HTTP: ${p}',
 			'NetCheckScreen.os' => ({required Object p}) => 'نظام التشغيل: ${p}',
+			'VersionUpdateScreen.browserDownload' => 'تنزيل عبر المتصفح',
+			'VersionUpdateScreen.openReleases' => 'فتح الإصدارات على GitHub',
+			'VersionUpdateScreen.parallelDownloadHint' => 'سيستمر التنزيل داخل التطبيق. قد يستهلك التنزيل مرة أخرى بيانات إضافية.',
+			'VersionUpdateScreen.openLinkFailed' => 'تعذّر فتح الرابط',
 			'VersionUpdateScreen.interrupted' => 'توقف التنزيل',
 			'VersionUpdateScreen.resumeDownload' => 'استئناف التنزيل',
 			'VersionUpdateScreen.downloading' => 'جارٍ التنزيل…',

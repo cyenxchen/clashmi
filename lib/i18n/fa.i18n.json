@@ -43,6 +43,10 @@
         "os": "سیستم‌عامل: $p"
     },
     "VersionUpdateScreen": {
+        "browserDownload": "دانلود در مرورگر",
+        "openReleases": "مشاهدهٔ نسخه‌ها در GitHub",
+        "parallelDownloadHint": "دانلود در برنامه ادامه دارد. دانلود دوباره ممکن است حجم اینترنت بیشتری مصرف کند.",
+        "openLinkFailed": "پیوند باز نشد",
         "interrupted": "دانلود قطع شد",
         "resumeDownload": "ادامهٔ دانلود",
         "downloading": "در حال دانلود…",

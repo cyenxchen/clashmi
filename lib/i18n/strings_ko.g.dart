@@ -158,6 +158,10 @@ class _Translations$VersionUpdateScreen$ko implements Translations$VersionUpdate
 	final TranslationsKo _root; // ignore: unused_field
 
 	// Translations
+	@override String get browserDownload => '브라우저에서 다운로드';
+	@override String get openReleases => 'GitHub 릴리스 열기';
+	@override String get parallelDownloadHint => '앱 내 다운로드가 계속되므로 다시 다운로드하면 데이터가 추가로 사용될 수 있습니다.';
+	@override String get openLinkFailed => '링크를 열 수 없습니다';
 	@override String get interrupted => '다운로드가 중단되었습니다';
 	@override String get resumeDownload => '다운로드 재개';
 	@override String get downloading => '다운로드 중…';
@@ -664,6 +668,10 @@ extension on TranslationsKo {
 			'NetCheckScreen.empty' => '<비어 있음>',
 			'NetCheckScreen.httpStatus' => ({required Object p}) => 'HTTP 상태: ${p}',
 			'NetCheckScreen.os' => ({required Object p}) => 'OS: ${p}',
+			'VersionUpdateScreen.browserDownload' => '브라우저에서 다운로드',
+			'VersionUpdateScreen.openReleases' => 'GitHub 릴리스 열기',
+			'VersionUpdateScreen.parallelDownloadHint' => '앱 내 다운로드가 계속되므로 다시 다운로드하면 데이터가 추가로 사용될 수 있습니다.',
+			'VersionUpdateScreen.openLinkFailed' => '링크를 열 수 없습니다',
 			'VersionUpdateScreen.interrupted' => '다운로드가 중단되었습니다',
 			'VersionUpdateScreen.resumeDownload' => '다운로드 재개',
 			'VersionUpdateScreen.downloading' => '다운로드 중…',

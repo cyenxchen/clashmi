@@ -43,6 +43,10 @@
         "os": "نظام التشغيل: $p"
     },
     "VersionUpdateScreen": {
+        "browserDownload": "تنزيل عبر المتصفح",
+        "openReleases": "فتح الإصدارات على GitHub",
+        "parallelDownloadHint": "سيستمر التنزيل داخل التطبيق. قد يستهلك التنزيل مرة أخرى بيانات إضافية.",
+        "openLinkFailed": "تعذّر فتح الرابط",
         "interrupted": "توقف التنزيل",
         "resumeDownload": "استئناف التنزيل",
         "downloading": "جارٍ التنزيل…",

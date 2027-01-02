@@ -179,6 +179,18 @@ class Translations$VersionUpdateScreen$en {
 
 	// Translations
 
+	/// en: 'Download in browser'
+	String get browserDownload => 'Download in browser';
+
+	/// en: 'Open GitHub releases'
+	String get openReleases => 'Open GitHub releases';
+
+	/// en: 'The in-app download will continue. Downloading again may use extra data.'
+	String get parallelDownloadHint => 'The in-app download will continue. Downloading again may use extra data.';
+
+	/// en: 'Couldn’t open the link'
+	String get openLinkFailed => 'Couldn’t open the link';
+
 	/// en: 'Download interrupted'
 	String get interrupted => 'Download interrupted';
 
@@ -1435,6 +1447,10 @@ extension on Translations {
 			'PerAppAndroidScreen.whiteListModeTip' => 'When enabled: only the apps that have been checked are proxied; when not enabled: only the apps that are not checked are proxied',
 			'UserAgreementScreen.privacyFirst' => 'Your Privacy Comes First',
 			'UserAgreementScreen.agreeAndContinue' => 'Accept & Continue',
+			'VersionUpdateScreen.browserDownload' => 'Download in browser',
+			'VersionUpdateScreen.openReleases' => 'Open GitHub releases',
+			'VersionUpdateScreen.parallelDownloadHint' => 'The in-app download will continue. Downloading again may use extra data.',
+			'VersionUpdateScreen.openLinkFailed' => 'Couldn’t open the link',
 			'VersionUpdateScreen.interrupted' => 'Download interrupted',
 			'VersionUpdateScreen.resumeDownload' => 'Resume download',
 			'VersionUpdateScreen.downloading' => 'Downloading…',
