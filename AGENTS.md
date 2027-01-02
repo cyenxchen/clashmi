@@ -57,7 +57,7 @@ Release signing loads keystore from `../private/clashmi/android/sign/clashmi.rel
 
 ## CI / Release
 
-`.github/workflows/android-release.yml` builds the signed Android arm64-v8a APK and publishes GitHub Releases. It can be triggered by production tags (`v*`), `repository_dispatch` (`mihomo-updated` / `vpn-service-updated`), or manual `workflow_dispatch`. Non-tag releases auto-generate a monotonically increasing `v<build-name>+<build-number>` tag so Android updates can install over the previous build.
+`.github/workflows/android-release.yml` builds the signed Android arm64-v8a APK and publishes GitHub Releases. Pushes to `main` trigger a release for changes to app code, Android files, packaged assets, dependencies, or build configuration. Documentation, tests, and workflow changes alone skip publication. Production tags (`v*`), `repository_dispatch` (`mihomo-updated` / `vpn-service-updated`), and manual `workflow_dispatch` can also trigger releases. Non-tag releases auto-generate a monotonically increasing `v<build-name>+<build-number>` tag so Android updates can install over the previous build.
 
 The workflow runs `flutter analyze`, builds with explicit `--build-name` / `--build-number`, signs with `ANDROID_KEYSTORE_BASE64`, and uploads both the APK and a `.sha256` sidecar.
 

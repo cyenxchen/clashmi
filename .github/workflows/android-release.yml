@@ -2,8 +2,21 @@ name: Android Release
 
 on:
   push:
+    branches:
+      - main
     tags:
       - "v*"
+    paths:
+      - "lib/**"
+      - "android/**"
+      - "assets/**"
+      - "third_party/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "build.yaml"
+      - "!assets/demo/**"
+      - "!**/*.md"
+      - "!**/readme.txt"
   repository_dispatch:
     types:
       - mihomo-updated
