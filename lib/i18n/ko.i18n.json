@@ -43,6 +43,8 @@
         "os": "OS: $p"
     },
     "VersionUpdateScreen": {
+        "interrupted": "다운로드가 중단되었습니다",
+        "resumeDownload": "다운로드 재개",
         "downloading": "다운로드 중…",
         "verifying": "업데이트 확인 중…",
         "downloadFailed": "다운로드 또는 검증에 실패했습니다.",

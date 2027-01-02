@@ -43,6 +43,8 @@
         "os": "سیستم‌عامل: $p"
     },
     "VersionUpdateScreen": {
+        "interrupted": "دانلود قطع شد",
+        "resumeDownload": "ادامهٔ دانلود",
         "downloading": "در حال دانلود…",
         "verifying": "در حال بررسی به‌روزرسانی…",
         "downloadFailed": "دانلود یا تأیید به‌روزرسانی انجام نشد.",

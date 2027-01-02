@@ -43,6 +43,8 @@
         "os": "系统: $p"
     },
     "VersionUpdateScreen": {
+        "interrupted": "下载已中断",
+        "resumeDownload": "继续下载",
         "downloading": "正在下载…",
         "verifying": "正在校验安装包…",
         "downloadFailed": "下载或校验失败，请重试。",

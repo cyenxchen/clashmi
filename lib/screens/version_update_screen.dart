@@ -108,6 +108,9 @@ class _VersionUpdateScreenState
                 }
                 final phase = status.phase;
                 final ready = phase == UpdatePhase.ready;
+                final resumable =
+                    status.received > 0 &&
+                    (phase == UpdatePhase.failed || phase == UpdatePhase.idle);
                 final total = status.total;
                 final fraction = total == null || total <= 0
                     ? null
@@ -127,10 +130,11 @@ class _VersionUpdateScreenState
                       ),
                     ),
                     const SizedBox(height: 24),
-                    if (phase == UpdatePhase.downloading) ...[
-                      Text(labels.downloading),
+                    if (phase == UpdatePhase.downloading || resumable) ...[
+                      Text(resumable ? labels.interrupted : labels.downloading),
                       const SizedBox(height: 12),
-                      LinearProgressIndicator(value: fraction),
+                      if (!resumable || fraction != null)
+                        LinearProgressIndicator(value: fraction),
                       const SizedBox(height: 8),
                       Text(
                         fraction == null
@@ -138,6 +142,13 @@ class _VersionUpdateScreenState
                             : '${(fraction * 100).floor()}%   ${_size(status.received)} / ${_size(total!)}',
                         textDirection: TextDirection.ltr,
                       ),
+                      if (resumable) ...[
+                        const SizedBox(height: 16),
+                        ElevatedButton(
+                          onPressed: _retrying ? null : _retry,
+                          child: Text(labels.resumeDownload),
+                        ),
+                      ],
                     ] else if (phase == UpdatePhase.verifying) ...[
                       Text(labels.verifying),
                       const SizedBox(height: 12),

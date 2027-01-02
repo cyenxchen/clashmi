@@ -158,6 +158,8 @@ class _Translations$VersionUpdateScreen$ar implements Translations$VersionUpdate
 	final TranslationsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get interrupted => 'توقف التنزيل';
+	@override String get resumeDownload => 'استئناف التنزيل';
 	@override String get downloading => 'جارٍ التنزيل…';
 	@override String get verifying => 'جارٍ التحقق من التحديث…';
 	@override String get downloadFailed => 'تعذر تنزيل التحديث أو التحقق منه.';
@@ -662,6 +664,8 @@ extension on TranslationsAr {
 			'NetCheckScreen.empty' => '<فارغ>',
 			'NetCheckScreen.httpStatus' => ({required Object p}) => 'حالة HTTP: ${p}',
 			'NetCheckScreen.os' => ({required Object p}) => 'نظام التشغيل: ${p}',
+			'VersionUpdateScreen.interrupted' => 'توقف التنزيل',
+			'VersionUpdateScreen.resumeDownload' => 'استئناف التنزيل',
 			'VersionUpdateScreen.downloading' => 'جارٍ التنزيل…',
 			'VersionUpdateScreen.verifying' => 'جارٍ التحقق من التحديث…',
 			'VersionUpdateScreen.downloadFailed' => 'تعذر تنزيل التحديث أو التحقق منه.',

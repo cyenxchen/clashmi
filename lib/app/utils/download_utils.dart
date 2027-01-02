@@ -19,7 +19,7 @@ abstract final class DownloadUtils {
     );
     for (var port in ports) {
       if (transfer?.cancelled == true) break;
-      transfer?.onProgress(0, null);
+      if (transfer?.resumeSha256 == null) transfer?.onProgress(0, null);
       result = await downloadWithPort(
         uri,
         downloadPath,
@@ -48,7 +48,9 @@ abstract final class DownloadUtils {
     DownloadTransfer? transfer,
   }) async {
     String downloadPathTemp = "$downloadPath.tmp";
-    if (!await FileUtils.deletePath(downloadPathTemp)) {
+    final resumable = transfer?.resumeSha256 != null;
+    final metadata = '$downloadPathTemp.json';
+    if (!resumable && !await FileUtils.deletePath(downloadPathTemp)) {
       return ReturnResult(
         error: ReturnResultError("delete $downloadPathTemp failed"),
       );
@@ -65,14 +67,17 @@ abstract final class DownloadUtils {
     );
 
     if (result.error != null) {
-      await FileUtils.deletePath(downloadPathTemp);
-      return ReturnResult(error: ReturnResultError(result.error!.message));
+      if (!resumable || !await File(metadata).exists()) {
+        await FileUtils.deletePath(downloadPathTemp);
+      }
+      return result;
     }
     try {
       var file = File(downloadPathTemp);
       if (await file.exists()) {
         await FileUtils.deletePath(downloadPath);
         await file.rename(downloadPath);
+        if (resumable) await FileUtils.deletePath(metadata);
       }
     } catch (err) {
       Log.w(

@@ -24,6 +24,8 @@
         "agreeAndContinue": "Aceptar y Continuar"
     },
     "VersionUpdateScreen": {
+        "interrupted": "Descarga interrumpida",
+        "resumeDownload": "Reanudar descarga",
         "downloading": "Descargando…",
         "verifying": "Verificando la actualización…",
         "downloadFailed": "No se pudo descargar o verificar la actualización.",

@@ -179,6 +179,12 @@ class Translations$VersionUpdateScreen$en {
 
 	// Translations
 
+	/// en: 'Download interrupted'
+	String get interrupted => 'Download interrupted';
+
+	/// en: 'Resume download'
+	String get resumeDownload => 'Resume download';
+
 	/// en: 'Downloading…'
 	String get downloading => 'Downloading…';
 
@@ -1429,6 +1435,8 @@ extension on Translations {
 			'PerAppAndroidScreen.whiteListModeTip' => 'When enabled: only the apps that have been checked are proxied; when not enabled: only the apps that are not checked are proxied',
 			'UserAgreementScreen.privacyFirst' => 'Your Privacy Comes First',
 			'UserAgreementScreen.agreeAndContinue' => 'Accept & Continue',
+			'VersionUpdateScreen.interrupted' => 'Download interrupted',
+			'VersionUpdateScreen.resumeDownload' => 'Resume download',
 			'VersionUpdateScreen.downloading' => 'Downloading…',
 			'VersionUpdateScreen.verifying' => 'Verifying update…',
 			'VersionUpdateScreen.downloadFailed' => 'Couldn’t download or verify the update.',

@@ -158,6 +158,8 @@ class _Translations$VersionUpdateScreen$ru implements Translations$VersionUpdate
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get interrupted => 'Загрузка прервана';
+	@override String get resumeDownload => 'Продолжить загрузку';
 	@override String get downloading => 'Загрузка…';
 	@override String get verifying => 'Проверка обновления…';
 	@override String get downloadFailed => 'Не удалось скачать или проверить обновление.';
@@ -662,6 +664,8 @@ extension on TranslationsRu {
 			'NetCheckScreen.empty' => '<пусто>',
 			'NetCheckScreen.httpStatus' => ({required Object p}) => 'Статус HTTP: ${p}',
 			'NetCheckScreen.os' => ({required Object p}) => 'ОС: ${p}',
+			'VersionUpdateScreen.interrupted' => 'Загрузка прервана',
+			'VersionUpdateScreen.resumeDownload' => 'Продолжить загрузку',
 			'VersionUpdateScreen.downloading' => 'Загрузка…',
 			'VersionUpdateScreen.verifying' => 'Проверка обновления…',
 			'VersionUpdateScreen.downloadFailed' => 'Не удалось скачать или проверить обновление.',

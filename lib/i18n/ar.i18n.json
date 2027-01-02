@@ -43,6 +43,8 @@
         "os": "نظام التشغيل: $p"
     },
     "VersionUpdateScreen": {
+        "interrupted": "توقف التنزيل",
+        "resumeDownload": "استئناف التنزيل",
         "downloading": "جارٍ التنزيل…",
         "verifying": "جارٍ التحقق من التحديث…",
         "downloadFailed": "تعذر تنزيل التحديث أو التحقق منه.",

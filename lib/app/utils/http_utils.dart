@@ -7,6 +7,7 @@ import 'package:clashmi/app/modules/setting_manager.dart';
 import 'package:clashmi/app/runtime/return_result.dart';
 //import 'package:http/http.dart' as http;
 import 'package:clashmi/app/utils/app_utils.dart';
+import 'package:clashmi/app/utils/download_resume.dart';
 import 'package:clashmi/app/utils/hwid_utils.dart';
 import 'package:clashmi/app/utils/log.dart';
 import 'package:http/http.dart' as http;
@@ -17,7 +18,10 @@ import 'package:tuple/tuple.dart';
 typedef DecodeCallback = String Function(String);
 
 class DownloadTransfer {
-  DownloadTransfer(this.onProgress);
+  DownloadTransfer(this.onProgress, {this.resumeSha256});
+
+  // Null disables resume. An empty digest requires a strong ETag.
+  final String? resumeSha256;
 
   final void Function(int received, int? total) onProgress;
   HttpClient? _client;
@@ -141,7 +145,9 @@ abstract final class HttpUtils {
     if (transfer?.cancelled == true) {
       return ReturnResult(error: ReturnResultError("cancelled"));
     }
-    timeout ??= const Duration(seconds: 60);
+    final duration = timeout ?? const Duration(seconds: 60);
+    final digest = transfer?.resumeSha256;
+    final resume = digest == null ? null : DownloadResume(path, uri, digest);
     var client = HttpClient();
     transfer?._client = client;
     client.badCertificateCallback = _certificateCheck;
@@ -155,28 +161,43 @@ abstract final class HttpUtils {
       uri = uri.punyEncoded;
     } catch (err) {}
     try {
-      HttpClientRequest request = await client.getUrl(uri).timeout(timeout);
-      request.headers.set(HttpHeaders.acceptHeader, "*/*");
-      if (xhwid) {
-        final hwidHeaders = await HwidUtils.getHwidHeaders();
-        hwidHeaders.forEach((key, value) => request.headers.set(key, value));
+      Future<HttpClientRequest> open() async {
+        final request = await client.getUrl(uri).timeout(duration);
+        request.headers.set(HttpHeaders.acceptHeader, "*/*");
+        if (xhwid) {
+          final hwidHeaders = await HwidUtils.getHwidHeaders();
+          hwidHeaders.forEach((key, value) => request.headers.set(key, value));
+        }
+        return request;
       }
-      //request.cookies.add(Cookie("expire_in", "1689576560"));
-      HttpClientResponse? response = transfer != null
-          ? await _downloadWithProgress(request, path, timeout, transfer)
-          : await Future.any([
-              waitResponseDone(request, path),
-              waitResponseTimeout(request, timeout),
-            ]);
+
+      HttpClientResponse? response;
+      if (transfer != null) {
+        response = await _downloadWithProgress(
+          open,
+          path,
+          duration,
+          transfer,
+          resume,
+        );
+      } else {
+        final request = await open();
+        response = await Future.any([
+          waitResponseDone(request, path),
+          waitResponseTimeout(request, duration),
+        ]);
+      }
 
       if (response == null) {
         return ReturnResult(
           error: ReturnResultError(
-            "http response timeout after ${timeout.inSeconds} seconds",
+            "http response timeout after ${duration.inSeconds} seconds",
           ),
         );
       }
-      if (response.statusCode != 200) {
+      if (response.statusCode != HttpStatus.ok &&
+          !(resume != null &&
+              response.statusCode == HttpStatus.partialContent)) {
         return ReturnResult(
           error: ReturnResultError("$kStatusError ${response.statusCode}"),
         );
@@ -194,27 +215,69 @@ abstract final class HttpUtils {
   }
 
   static Future<HttpClientResponse> _downloadWithProgress(
-    HttpClientRequest request,
+    Future<HttpClientRequest> Function() open,
     String path,
     Duration timeout,
     DownloadTransfer transfer,
+    DownloadResume? resume,
   ) async {
-    final response = await request.close().timeout(timeout);
-    if (response.statusCode != HttpStatus.ok) return response;
+    await resume?.restore();
+    if (resume != null && resume.offset > 0) {
+      transfer.onProgress(resume.offset, resume.total);
+    }
+    Future<HttpClientResponse> send() async {
+      if (transfer.cancelled) throw const HttpException('Cancelled');
+      final request = await open();
+      resume?.setHeaders(request.headers);
+      return request.close().timeout(timeout);
+    }
 
-    final total =
-        response.contentLength > 0 &&
-            response.compressionState !=
-                HttpClientResponseCompressionState.decompressed
-        ? response.contentLength
-        : null;
+    var response = await send();
+    if (resume != null &&
+        resume.offset > 0 &&
+        (response.statusCode == HttpStatus.requestedRangeNotSatisfiable ||
+            response.statusCode == HttpStatus.partialContent &&
+                !resume.acceptsRange(response))) {
+      await response.listen(null).cancel();
+      await resume.discard();
+      response = await send();
+    }
+    int? total;
     var received = 0;
-    transfer.onProgress(0, total);
-    final sink = File(path).openWrite();
+    if (response.statusCode == HttpStatus.partialContent) {
+      if (resume == null || resume.offset == 0) {
+        throw const HttpException('Unexpected partial response');
+      }
+      received = resume.offset;
+      total = resume.total;
+      if (await resume.file.length() != received) {
+        throw const HttpException('Download prefix changed');
+      }
+    } else if (response.statusCode == HttpStatus.ok) {
+      if (resume != null &&
+          response.headers[HttpHeaders.contentRangeHeader] != null) {
+        throw const HttpException('Unexpected range in full response');
+      }
+      if (response.contentLength > 0 &&
+          response.compressionState !=
+              HttpClientResponseCompressionState.decompressed) {
+        total = response.contentLength;
+      }
+      await resume?.startFull(response, total);
+    } else {
+      return response;
+    }
+    transfer.onProgress(received, total);
+    final sink = File(
+      path,
+    ).openWrite(mode: received > 0 ? FileMode.append : FileMode.write);
     try {
       await sink.addStream(
         response.timeout(timeout).map((chunk) {
           received += chunk.length;
+          if (total != null && received > total) {
+            throw const HttpException('Excess download data');
+          }
           transfer.onProgress(received, total);
           return chunk;
         }),
@@ -222,7 +285,8 @@ abstract final class HttpUtils {
     } finally {
       await sink.close();
     }
-    if (total != null && received != total) {
+    if ((total != null && received != total) ||
+        (resume != null && await resume.file.length() != received)) {
       throw const HttpException('Incomplete download');
     }
     return response;

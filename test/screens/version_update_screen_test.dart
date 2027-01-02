@@ -116,6 +116,19 @@ void main() {
       await tester.tap(find.text(labels.retry));
       await tester.pump();
       expect(retries, 2);
+      updates.value = const UpdateStatus(
+        target,
+        UpdatePhase.failed,
+        received: 1024,
+        total: 4096,
+      );
+      await tester.pump();
+      expect(find.text(labels.interrupted), findsOneWidget);
+      expect(find.textContaining('25%'), findsOneWidget);
+      expect(find.text(labels.update), findsNothing);
+      await tester.tap(find.text(labels.resumeDownload));
+      await tester.pump();
+      expect(retries, 3);
       updates.value = const UpdateStatus(target, UpdatePhase.verifying);
       await tester.pump();
       expect(find.text(labels.verifying), findsOneWidget);

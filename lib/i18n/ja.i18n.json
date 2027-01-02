@@ -43,6 +43,8 @@
         "os": "OS: $p"
     },
     "VersionUpdateScreen": {
+        "interrupted": "ダウンロードが中断されました",
+        "resumeDownload": "ダウンロードを再開",
         "downloading": "ダウンロード中…",
         "verifying": "アップデートを検証中…",
         "downloadFailed": "ダウンロードまたは検証に失敗しました。",

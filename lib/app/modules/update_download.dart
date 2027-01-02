@@ -4,6 +4,7 @@ import 'dart:isolate';
 
 import 'package:clashmi/app/runtime/return_result.dart';
 import 'package:clashmi/app/utils/crypto_utils.dart';
+import 'package:clashmi/app/utils/download_resume.dart';
 import 'package:clashmi/app/utils/download_utils.dart';
 import 'package:clashmi/app/utils/file_utils.dart';
 import 'package:clashmi/app/utils/http_utils.dart';
@@ -127,7 +128,7 @@ class UpdateDownload extends ValueNotifier<UpdateStatus> {
         received: received,
         total: total,
       );
-    });
+    }, resumeSha256: target.sha256);
     _active = transfer;
     _tail = _tail.then((_) => _run(target, transfer));
     if (value.target != target || value.phase != UpdatePhase.ready) {
@@ -140,6 +141,7 @@ class UpdateDownload extends ValueNotifier<UpdateStatus> {
     if (transfer.cancelled) return;
     String? staging;
     bool notFound = false;
+    DownloadResume? partial;
     try {
       final dir = await cacheDir();
       if (transfer.cancelled) return;
@@ -157,14 +159,22 @@ class UpdateDownload extends ValueNotifier<UpdateStatus> {
         await file.delete();
       }
       if (transfer.cancelled) return;
+      final uri = Uri.parse(target.url);
+      final saved = DownloadResume('$staging.tmp', uri, target.sha256);
       if (!_allowDownload) {
-        value = UpdateStatus(target, UpdatePhase.idle);
+        await saved.restore();
+        if (transfer.cancelled) return;
+        value = UpdateStatus(
+          target,
+          UpdatePhase.idle,
+          received: saved.offset,
+          total: saved.total,
+        );
         return;
       }
 
       await _cleanCache(dir, target);
       if (transfer.cancelled) return;
-      final uri = Uri.parse(target.url);
       if (!uri.isScheme('https') && !uri.isScheme('http')) {
         throw const FormatException('Invalid installer URL');
       }
@@ -173,6 +183,8 @@ class UpdateDownload extends ValueNotifier<UpdateStatus> {
       if (transfer.cancelled) return;
       if (result.error != null) {
         notFound = result.error!.message == '${HttpUtils.kStatusError} 404';
+        await saved.restore();
+        partial = saved;
         throw HttpException(result.error!.message);
       }
       value = UpdateStatus(target, UpdatePhase.verifying);
@@ -190,13 +202,18 @@ class UpdateDownload extends ValueNotifier<UpdateStatus> {
       if (transfer.cancelled) return;
       Log.w('Update ${target.version} failed: $error');
       _failedAt = now();
-      value = UpdateStatus(target, UpdatePhase.failed, notFound: notFound);
+      value = UpdateStatus(
+        target,
+        UpdatePhase.failed,
+        notFound: notFound,
+        received: partial?.offset ?? 0,
+        total: partial?.total,
+      );
       if (notFound) onNotFound?.call();
     } finally {
       if (_active == transfer) _active = null;
       if (staging != null) {
         await FileUtils.deletePath(staging);
-        await FileUtils.deletePath('$staging.tmp');
       }
     }
   }
@@ -205,10 +222,14 @@ class UpdateDownload extends ValueNotifier<UpdateStatus> {
     final pattern = RegExp(
       r'^\d+(?:\.\d+)*(?:-[0-9a-f]{16})?' +
           RegExp.escape(target.extension) +
-          r'(?:\.part)?(?:\.tmp)?$',
+          r'(?:\.part)?(?:\.tmp(?:\.json)?)?$',
     );
     await for (final entry in Directory(dir).list(followLinks: false)) {
       final name = path.basename(entry.path);
+      if (name == '${target.fileName}.part.tmp' ||
+          name == '${target.fileName}.part.tmp.json') {
+        continue;
+      }
       if (entry is File && name != target.fileName && pattern.hasMatch(name)) {
         await FileUtils.deletePath(entry.path);
       }

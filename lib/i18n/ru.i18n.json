@@ -43,6 +43,8 @@
         "os": "ОС: $p"
     },
     "VersionUpdateScreen": {
+        "interrupted": "Загрузка прервана",
+        "resumeDownload": "Продолжить загрузку",
         "downloading": "Загрузка…",
         "verifying": "Проверка обновления…",
         "downloadFailed": "Не удалось скачать или проверить обновление.",

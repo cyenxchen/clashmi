@@ -24,6 +24,8 @@
         "agreeAndContinue": "Accept & Continue"
     },
     "VersionUpdateScreen": {
+        "interrupted": "Download interrupted",
+        "resumeDownload": "Resume download",
         "downloading": "Downloading…",
         "verifying": "Verifying update…",
         "downloadFailed": "Couldn’t download or verify the update.",
